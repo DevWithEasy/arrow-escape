@@ -5,7 +5,15 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node scripts/verify-levels.mjs && node scripts/verify-worker.mjs && node scripts/verify-worker-client.mjs && node scripts/verify-economy.mjs && node scripts/verify-save.mjs && node scripts/verify-ssr.mjs && node scripts/verify-interactions.mjs",
+    "test:levels": "node scripts/verify-levels.mjs",
+    "test:worker": "node scripts/verify-worker.mjs && node scripts/verify-worker-client.mjs",
+    "test:economy": "node scripts/verify-economy.mjs",
+    "test:save": "node scripts/verify-save.mjs",
+    "test:ssr": "node scripts/verify-ssr.mjs",
+    "test:interactions": "node scripts/verify-interactions.mjs",
+    "test:pwa": "npm run build && node scripts/verify-pwa.mjs"
   },
   "keywords": [],
   "author": "",
@@ -18,9 +26,11 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.1",
     "autoprefixer": "^10.7.1",
+    "jsdom": "^31.3.0",
     "postcss": "^8.5.34",
     "tailwindcss": "^3.4.19",
-    "vite": "^8.4.1"
+    "vite": "^8.4.1",
+    "vite-plugin-pwa": "^2.0.0"
   },
   "type": "module"
 }

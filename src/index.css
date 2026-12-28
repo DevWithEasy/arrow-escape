@@ -84,12 +84,6 @@ button { touch-action: manipulation; }
 }
 .animate-heart-rise { animation: heartRise 1.4s ease-out infinite; }
 
-@keyframes wiggle {
-  0%,100% { transform: rotate(-3deg); }
-  50% { transform: rotate(3deg); }
-}
-.animate-wiggle { animation: wiggle .5s ease-in-out infinite; }
-
 @keyframes heartLose {
   0% { transform: scale(1.6) rotate(-12deg); }
   100% { transform: scale(1) rotate(0deg); }
@@ -104,3 +98,70 @@ button { touch-action: manipulation; }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
+
+/* Subtle desktop feedback without changing the board geometry. */
+.arrow-interactive {
+  transition: filter .15s ease, opacity .15s ease;
+}
+.arrow-interactive:hover,
+.arrow-interactive:focus-visible {
+  filter: drop-shadow(0 0 4px rgba(59, 130, 246, .65));
+}
+.arrow-interactive:active { opacity: .72; }
+
+/* Keep moving exit paths readable over stationary arrows. */
+.exit-arrow-path {
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, .95));
+}
+
+/* A small container nudge complements the arrow collision shake. */
+@keyframes boardNudge {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-2px, 1px); }
+  50% { transform: translate(2px, -1px); }
+  75% { transform: translate(-1px, 1px); }
+}
+.board-shake { animation: boardNudge .3s ease-in-out; }
+
+/* Deterministic tiny particles pop at the arrow head on exit or erase. */
+.arrow-sparkles { pointer-events: none; }
+.arrow-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparklePop .55s ease-out both;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, .9));
+}
+@keyframes sparklePop {
+  0% { opacity: 0; transform: scale(.25); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+
+/* First-run coach mark and optional colorblind-friendly contrast treatment. */
+.coach-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: coachPulse 1.4s ease-in-out infinite;
+}
+@keyframes coachPulse {
+  0%, 100% { opacity: .45; transform: scale(.96); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+.high-contrast .dot-bg { background-color: #fff; background-image: none; }
+.high-contrast .arrow-interactive:hover,
+.high-contrast .arrow-interactive:focus-visible { filter: drop-shadow(0 0 4px rgba(0, 0, 0, .85)); }
+
+@media (pointer: coarse), (max-width: 640px) {
+  button { min-width: 44px; min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .arrow-sparkles { display: none; }
+  .coach-ring { animation: none; }
+}
