@@ -38,15 +38,22 @@ class AudioEngine {
   }
   click() { this.tone({ freq: 620, freqEnd: 880, type: 'sine', dur: 0.07, vol: 0.12 }); }
   pop() { this.tone({ freq: 380, freqEnd: 760, type: 'triangle', dur: 0.1, vol: 0.2 }); this.noise({ dur: 0.08, vol: 0.06, freq: 1800 }); }
-  whoosh() {
-    this.noise({ dur: 0.32, vol: 0.16, freq: 500, sweepTo: 2600, q: 1.2 });
-    this.tone({ freq: 320, freqEnd: 920, type: 'sine', dur: 0.28, vol: 0.1 });
+  whoosh(streak = 1) {
+    const value = Math.max(1, Number(streak) || 1);
+    const pitch = 1 + Math.min(0.5, (value - 1) * 0.04);
+    this.noise({ dur: 0.32, vol: 0.16, freq: 500 * pitch, sweepTo: 2600 * pitch, q: 1.2 });
+    this.tone({ freq: 320 * pitch, freqEnd: 920 * pitch, type: 'sine', dur: 0.28, vol: 0.1 });
   }
   error() {
     this.tone({ freq: 180, freqEnd: 90, type: 'square', dur: 0.22, vol: 0.14 });
     this.tone({ freq: 140, freqEnd: 70, type: 'sawtooth', dur: 0.2, vol: 0.07, delay: 0.02 });
   }
-  erase() { this.noise({ dur: 0.22, vol: 0.14, freq: 2400, sweepTo: 400 }); this.tone({ freq: 900, freqEnd: 200, type: 'triangle', dur: 0.2, vol: 0.1 }); }
+  erase(streak = 1) {
+    const value = Math.max(1, Number(streak) || 1);
+    const pitch = 1 + Math.min(0.35, (value - 1) * 0.03);
+    this.noise({ dur: 0.22, vol: 0.14, freq: 2400 * pitch, sweepTo: 400 * pitch });
+    this.tone({ freq: 900 * pitch, freqEnd: 200 * pitch, type: 'triangle', dur: 0.2, vol: 0.1 });
+  }
   wand() { [523, 659, 784, 1047].forEach((f, i) => this.tone({ freq: f, type: 'triangle', dur: 0.14, vol: 0.14, delay: i * 0.07 })); }
   hint() { this.tone({ freq: 880, type: 'sine', dur: 0.12, vol: 0.12 }); this.tone({ freq: 1175, type: 'sine', dur: 0.16, vol: 0.12, delay: 0.09 }); }
   win() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => this.tone({ freq: f, type: 'triangle', dur: 0.22, vol: 0.16, delay: i * 0.11 })); }
