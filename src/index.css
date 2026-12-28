@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* { -webkit-tap-highlight-color: transparent; }
+html, body, #root { height: 100%; margin: 0; overscroll-behavior: none; }
+body { font-family: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f8fafc; color: #0f172a; }
+button { touch-action: manipulation; }
+
+/* Board container dot pattern */
+.dot-bg {
+  background-color: #ffffff;
+  background-image: radial-gradient(circle, #eef2f7 1.2px, transparent 1.3px);
+  background-size: 22px 22px;
+}
+
+@keyframes shakeAnim {
+  0%,100% { transform: translate(0,0); }
+  15% { transform: translate(-5px, 2px); }
+  30% { transform: translate(5px, -2px); }
+  45% { transform: translate(-4px, -2px); }
+  60% { transform: translate(4px, 2px); }
+  75% { transform: translate(-3px, 1px); }
+  90% { transform: translate(2px, -1px); }
+}
+.animate-shake { animation: shakeAnim .45s ease-in-out; transform-box: fill-box; }
+
+@keyframes hintPulse {
+  0%,100% { filter: drop-shadow(0 0 2px rgba(34,197,94,.9)); }
+  50% { filter: drop-shadow(0 0 12px rgba(34,197,94,1)); }
+}
+.animate-hint { animation: hintPulse .7s ease-in-out infinite; }
+
+@keyframes popIn {
+  0% { transform: scale(.85); opacity: 0; }
+  70% { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.animate-pop { animation: popIn .28s cubic-bezier(.34,1.56,.64,1) both; }
+
+@keyframes toastIn {
+  0% { transform: translate(-50%, 12px); opacity: 0; }
+  100% { transform: translate(-50%, 0); opacity: 1; }
+}
+.animate-toast { animation: toastIn .2s ease-out both; }
+
+@keyframes floatUp {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-34px); opacity: 0; }
+}
+.animate-float-up { animation: floatUp .85s ease-out both; }
+
+@keyframes xPop {
+  0% { transform: scale(.4); opacity: 0; }
+  60% { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.animate-xpop { animation: xPop .22s ease-out both; transform-box: fill-box; transform-origin: center; }
+
+@keyframes confettiFall {
+  0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: .9; }
+}
+.confetti-piece { animation: confettiFall linear both; }
+
+@keyframes bob {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.animate-bob { animation: bob 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+@keyframes happyJump {
+  0%,100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-14px) scale(1.06); }
+  55% { transform: translateY(0) scale(.97); }
+  75% { transform: translateY(-7px) scale(1.03); }
+}
+.animate-happy { animation: happyJump .7s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+@keyframes heartRise {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-30px); opacity: 0; }
+}
+.animate-heart-rise { animation: heartRise 1.4s ease-out infinite; }
+
+@keyframes wiggle {
+  0%,100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+.animate-wiggle { animation: wiggle .5s ease-in-out infinite; }
+
+@keyframes heartLose {
+  0% { transform: scale(1.6) rotate(-12deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.animate-heart-lose { animation: heartLose .35s ease-out both; display:inline-block; }
+
+@keyframes fadeOutScale {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(.3); }
+}
+.animate-erase { animation: fadeOutScale .38s ease-in both; transform-box: fill-box; transform-origin: center; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
