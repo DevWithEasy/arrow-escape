@@ -19,13 +19,14 @@ function SettingToggle({ label, description, value, onClick }) {
   );
 }
 
-export function SettingsPanel({ save, onToggleSound, onToggleHaptics, onToggleHighContrast, onToggleRelaxed, onReset }) {
+export function SettingsPanel({ save, onToggleSound, onToggleHaptics, onToggleMonochrome, onToggleHighContrast, onToggleRelaxed, onReset }) {
   return (
     <div className="mt-4 border-t border-slate-100 pt-4 text-left">
       <h3 className="text-sm font-black text-slate-700 mb-2">Settings</h3>
       <div className="grid grid-cols-1 gap-2">
         <SettingToggle label="Sound" value={save.sound} onClick={onToggleSound} />
         <SettingToggle label="Haptics" description="Optional device vibration" value={save.haptics} onClick={onToggleHaptics} />
+        <SettingToggle label="Classic monochrome" description="Black arrows on white (harder & minimal)" value={save.monochrome !== false} onClick={onToggleMonochrome} />
         <SettingToggle label="High contrast" description="Colorblind-friendly arrow palette" value={save.highContrast} onClick={onToggleHighContrast} />
         <SettingToggle label="Relaxed / Practice" description="Blocked arrows never cost a heart" value={save.relaxed} onClick={onToggleRelaxed} />
       </div>

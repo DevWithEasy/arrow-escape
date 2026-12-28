@@ -11,8 +11,8 @@ import {
 } from '../src/game/generator.js';
 
 assert.equal(LEVELS.length, 100, 'campaign should contain 100 levels');
-assert.equal(LEVELS[0].target, 4, 'first level should be a short tutorial');
-assert.ok(LEVELS.every(level => level.size <= 24), 'campaign boards should remain mobile-friendly');
+assert.ok(LEVELS[0].target >= 15, 'first level should start with a dense arrow count');
+assert.ok(LEVELS.every(level => level.size <= 26), 'campaign boards should remain mobile-friendly');
 assert.ok(LEVELS.every((level, index) => index === 0 || level.size >= LEVELS[index - 1].size), 'board size should not decrease');
 
 let totalArrows = 0;

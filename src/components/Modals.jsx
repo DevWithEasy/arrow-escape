@@ -4,7 +4,7 @@ import { Confetti } from './Confetti.jsx';
 import { HeartIcon, Icon } from './Icons.jsx';
 import { SettingsPanel } from './SettingsPanel.jsx';
 
-export function GameModals({ confetti, modal, revived, animal, hearts, score, moves, bestScore, winReward, mode, endlessN, levelIndex, onResume, onRestart, onMenu, onRevive, onNextLevel, save = {}, onToggleSound, onToggleHaptics, onToggleHighContrast, onToggleRelaxed, onReset }) {
+export function GameModals({ confetti, modal, revived, animal, hearts, score, moves, bestScore, winReward, mode, endlessN, levelIndex, onResume, onRestart, onMenu, onRevive, onNextLevel, save = {}, onToggleSound, onToggleHaptics, onToggleMonochrome, onToggleHighContrast, onToggleRelaxed, onReset }) {
   return <>
     {confetti && <Confetti />}
     {modal === 'pause' && (
@@ -21,6 +21,7 @@ export function GameModals({ confetti, modal, revived, animal, hearts, score, mo
             save={save}
             onToggleSound={onToggleSound}
             onToggleHaptics={onToggleHaptics}
+            onToggleMonochrome={onToggleMonochrome}
             onToggleHighContrast={onToggleHighContrast}
             onToggleRelaxed={onToggleRelaxed}
             onReset={onReset}

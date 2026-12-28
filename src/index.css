@@ -99,15 +99,15 @@ button { touch-action: manipulation; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
-/* Subtle desktop feedback without changing the board geometry. */
+/* Clean press feedback without spoiling the puzzle with hover glow/shadows. */
 .arrow-interactive {
-  transition: filter .15s ease, opacity .15s ease;
+  transition: opacity .12s ease;
 }
-.arrow-interactive:hover,
 .arrow-interactive:focus-visible {
-  filter: drop-shadow(0 0 4px rgba(59, 130, 246, .65));
+  outline: none;
+  filter: drop-shadow(0 0 2px rgba(15, 23, 42, .5));
 }
-.arrow-interactive:active { opacity: .72; }
+.arrow-interactive:active { opacity: .65; }
 
 /* Keep moving exit paths readable over stationary arrows. */
 .exit-arrow-path {
@@ -148,8 +148,7 @@ button { touch-action: manipulation; }
   50% { opacity: 1; transform: scale(1.04); }
 }
 .high-contrast .dot-bg { background-color: #fff; background-image: none; }
-.high-contrast .arrow-interactive:hover,
-.high-contrast .arrow-interactive:focus-visible { filter: drop-shadow(0 0 4px rgba(0, 0, 0, .85)); }
+.high-contrast .arrow-interactive:focus-visible { filter: drop-shadow(0 0 3px rgba(0, 0, 0, .85)); }
 
 @media (pointer: coarse), (max-width: 640px) {
   button { min-width: 44px; min-height: 44px; }

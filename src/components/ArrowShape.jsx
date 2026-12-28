@@ -36,10 +36,10 @@ export function arrowGeometry(arrow) {
   const d = `${smoothPath([...pts.slice(0, -1), neck])} L ${head[0]} ${head[1]}`;
   const { dr, dc } = DIRS[arrow.dir];
   const vx = dc, vy = dr; // in xy: x=col, y=row
-  const tip = [head[0] + vx * CELL * 0.40, head[1] + vy * CELL * 0.40];
+  const tip = [head[0] + vx * CELL * 0.36, head[1] + vy * CELL * 0.36];
   const base = [head[0] - vx * CELL * 0.04, head[1] - vy * CELL * 0.04];
   const px = -vy, py = vx;
-  const w = CELL * 0.145;
+  const w = CELL * 0.128;
   const p1 = [base[0] + px * w, base[1] + py * w];
   const p2 = [base[0] - px * w, base[1] - py * w];
   const geometry = { pts, d, head, tip, headPoints: `${tip[0]},${tip[1]} ${p1[0]},${p1[1]} ${p2[0]},${p2[1]}` };
@@ -70,7 +70,7 @@ export const ArrowShape = React.memo(function ArrowShape({ arrow, color, onSelec
       onKeyDown={handleKeyDown}
       style={interactive ? { cursor: 'pointer' } : undefined}
     >
-      <path d={g.d} fill="none" stroke={color} strokeWidth={CELL * 0.115} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={g.d} fill="none" stroke={color} strokeWidth={CELL * 0.088} strokeLinecap="round" strokeLinejoin="round" />
       <polygon points={g.headPoints} fill={color} stroke={color} strokeWidth="0.6" strokeLinejoin="round" />
       {hit && <path d={g.d} fill="none" stroke="transparent" strokeWidth="48" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />}
     </g>
@@ -195,7 +195,7 @@ export function ExitingArrow({ arrow, dx, dy, mode, color: colorProp }) {
     <g pointerEvents="none">
       <path ref={pathRef} d={g.d} fill="none" stroke="none" />
       {length > 0 && <>
-        <path className="exit-arrow-path" d={route} fill="none" stroke={color} strokeWidth={CELL * 0.115}
+        <path className="exit-arrow-path" d={route} fill="none" stroke={color} strokeWidth={CELL * 0.088}
           strokeLinecap="round" strokeLinejoin="round" strokeDasharray={`${length} ${travel + length + 10}`}>
           <animate ref={bodyAnimation} begin="indefinite" attributeName="stroke-dashoffset" from="0" to={-travel} dur={`${ESCAPE_MS}ms`} fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.2 0.1 0.65 1" />
         </path>

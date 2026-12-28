@@ -1,7 +1,7 @@
 import React from 'react';
 import { findFreeArrows } from '../game/generator.js';
 import { getComboMultiplier } from '../game/economy.js';
-import { CELL, COLORBLIND_PALETTE } from '../game/constants.js';
+import { CELL, COLORBLIND_PALETTE, MONOCHROME_COLOR } from '../game/constants.js';
 import { ArrowShape, ExitingArrow, CoachMark } from './ArrowShape.jsx';
 import { ZoomControls } from './ZoomControls.jsx';
 import { DotGrid, RescueCage, SightLines } from './GameBoard.jsx';
@@ -32,9 +32,12 @@ export function GameScreen({ game }) {
   const showCoach = screen === 'game' && !isGenerating && mode === 'levels' && levelIndex === 0 && !save.coachSeen && !modal && arrows.length > 0;
   const coachArrow = showCoach ? findFreeArrows(arrows, size, { cage })[0] || null : null;
   function getArrowColor(arrow) {
-    if (!save.highContrast) return arrow.color;
-    const index = Math.abs(Number(arrow.id) || 0) % COLORBLIND_PALETTE.length;
-    return COLORBLIND_PALETTE[index];
+    if (save.highContrast) {
+      const index = Math.abs(Number(arrow.id) || 0) % COLORBLIND_PALETTE.length;
+      return COLORBLIND_PALETTE[index];
+    }
+    if (save.monochrome !== false) return MONOCHROME_COLOR;
+    return arrow.color;
   }
 
 
@@ -159,6 +162,7 @@ export function GameScreen({ game }) {
         save={save}
         onToggleSound={() => toggleSetting('sound')}
         onToggleHaptics={() => toggleSetting('haptics')}
+        onToggleMonochrome={() => toggleSetting('monochrome')}
         onToggleHighContrast={() => toggleSetting('highContrast')}
         onToggleRelaxed={() => toggleSetting('relaxed')}
         onReset={resetProgress}
