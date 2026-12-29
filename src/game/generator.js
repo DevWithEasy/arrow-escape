@@ -235,7 +235,7 @@ function getOutwardDirs(r, c, size, active, cage) {
 
 // All candidates for one placement see the same occupancy. Build their shared
 // cell lists once instead of rescanning the board for every random attempt.
-function createCandidateContext(active, occupied, size, cage) {
+function createCandidateContext(active, occupied, size, cage, placedArrows = []) {
   const emptyCells = [];
   const edgeCells = [];
   const outwardDirsByCell = new Map();
@@ -246,7 +246,20 @@ function createCandidateContext(active, occupied, size, cage) {
     outwardDirsByCell.set(k, dirs);
     if (dirs.length) edgeCells.push(k);
   }
-  return { emptyCells, edgeCells, outwardDirsByCell };
+  // Exit corridors of already-placed arrows that are still free. Higher
+  // difficulty placements aim their heads into these corridors, so the new
+  // body closes an open exit instead of leaving many arrows free on move 1.
+  const freeRayCells = [];
+  for (const arrow of placedArrows) {
+    const rayKeys = [];
+    let free = true;
+    for (const [r, c] of getArrowRay(arrow, size)) {
+      if (isCageCell(cage, r, c) || occupied.has(key(r, c, size))) { free = false; break; }
+      rayKeys.push(key(r, c, size));
+    }
+    if (free && rayKeys.length) freeRayCells.push(rayKeys);
+  }
+  return { emptyCells, edgeCells, outwardDirsByCell, freeRayCells };
 }
 
 function genCandidate(rng, size, active, occupied, placedArrows, difficulty = 0, cage = null, placedRayKeys = null, candidateContext = null) {
@@ -254,15 +267,21 @@ function genCandidate(rng, size, active, occupied, placedArrows, difficulty = 0,
     ? candidateContext.emptyCells
     : [...active].filter(k => !occupied.has(k));
   if (!emptyCells.length) return null;
+  const d01 = Math.max(0, Math.min(1, difficulty || 0));
   // Avoid outward edge-pointing heads: they create obvious free exits on move 1.
   // Instead pick any open cell and prefer directions that cut deep across the
   // board so later arrows can wrap over and lock their exit paths.
-  const headKey = emptyCells[Math.floor(rng() * emptyCells.length)];
+  let headKey = emptyCells[Math.floor(rng() * emptyCells.length)];
+  const freeRayCells = candidateContext?.freeRayCells;
+  if (freeRayCells?.length && rng() < 0.05 + 0.7 * d01) {
+    const ray = freeRayCells[Math.floor(rng() * freeRayCells.length)];
+    headKey = ray[Math.floor(rng() * ray.length)];
+  }
   const hr = Math.floor(headKey / size), hc = headKey % size;
   const outward = candidateContext?.outwardDirsByCell.get(headKey)
     || getOutwardDirs(hr, hc, size, active, cage);
   const inward = [0, 1, 2, 3].filter(d => !outward.includes(d));
-  const dir = (inward.length && rng() < 0.88)
+  const dir = (inward.length && rng() < 0.85 + 0.13 * d01)
     ? inward[Math.floor(rng() * inward.length)]
     : Math.floor(rng() * 4);
 
@@ -274,6 +293,9 @@ function genCandidate(rng, size, active, occupied, placedArrows, difficulty = 0,
   else if (size <= 18) { minL = 4; maxL = 7; }
   else if (size <= 22) { minL = 4; maxL = 8; }
   else { minL = 4; maxL = 8; }
+  const lenScale = 0.96 + 0.09 * d01;
+  minL = Math.max(3, Math.round(minL * lenScale));
+  maxL = Math.max(minL, Math.round(maxL * lenScale));
   let targetLen = minL + Math.floor(rng() * (maxL - minL + 1));
   targetLen = Math.min(targetLen, emptyCells.length);
   if (targetLen < 3) return null;
@@ -297,8 +319,8 @@ function genCandidate(rng, size, active, occupied, placedArrows, difficulty = 0,
       let score = rng() * 1.8;
       // Favor tight right-angle turns so arrows coil around neighbours like a
       // knot instead of forming easy-to-scan straight sticks.
-      if (d === prevDir) score += 1.1;
-      else if (prevDir !== -1) score += 2.35;
+      if (d === prevDir) score += 1.1 - 2.2 * d01;
+      else if (prevDir !== -1) score += 2.35 + 1.4 * d01;
       // Wall-hugging: prefer cells whose neighbours are walls / taken / own body.
       // This packs paths tightly like a maze and avoids orphan empty cells.
       let wall = 0;
@@ -308,7 +330,7 @@ function genCandidate(rng, size, active, occupied, placedArrows, difficulty = 0,
         const wk = key(wr, wc, size);
         if (!active.has(wk) || occupied.has(wk) || inPath.has(wk)) wall++;
       }
-      score += wall * 1.5;
+      score += wall * (1.5 + 0.4 * d01);
       const option = { d, nr, nc, score };
       // Stable top-two selection is equivalent to the old descending sort for
       // choosing the best or runner-up, without sorting every tiny option list.
@@ -321,7 +343,7 @@ function genCandidate(rng, size, active, occupied, placedArrows, difficulty = 0,
     }
     if (!bestOption) break;
     // Mostly take the best move, sometimes the runner-up for variety
-    const pick = (secondOption && rng() < 0.28) ? secondOption : bestOption;
+    const pick = (secondOption && rng() < 0.28 - 0.08 * d01) ? secondOption : bestOption;
     path.push([pick.nr, pick.nc]); inPath.add(key(pick.nr, pick.nc, size));
     cr = pick.nr; cc = pick.nc; prevDir = pick.d;
   }
@@ -344,8 +366,9 @@ function genCandidate(rng, size, active, occupied, placedArrows, difficulty = 0,
   // Score: strongly prefer inward long rays and paths that close an earlier
   // arrow's open exit so very few arrows are immediately free on move 1.
   const rayLen = candidateRay.length;
-  const edgePenalty = rayLen === 0 ? -18 : rayLen === 1 ? -9 : 0;
-  let score = rng() * 0.5 + cells.length * 0.45 + rayLen * 1.15 + edgePenalty;
+  const edgePenalty = rayLen === 0 ? -(12 + 12 * d01) : rayLen === 1 ? -(6 + 6 * d01) : 0;
+  let score = rng() * 0.5 + cells.length * (0.35 + 0.3 * d01) + rayLen * (0.6 + 1.3 * d01) + edgePenalty;
+  score += Math.min(hr, hc, size - 1 - hr, size - 1 - hc) * 0.3 * d01;
   for (let index = 0; index < placedArrows.length; index++) {
     const prev = placedArrows[index];
     const prevRay = placedRayKeys?.[index] || new Set(getArrowRay(prev, size).map(([r, c]) => key(r, c, size)));
@@ -356,7 +379,7 @@ function genCandidate(rng, size, active, occupied, placedArrows, difficulty = 0,
       for (const cellKey of prevRay) {
         if (occupied.has(cellKey)) { wasFree = false; break; }
       }
-      score += wasFree ? 40 : 5;
+      score += wasFree ? 40 + 120 * d01 : 5 + 4 * d01;
     }
   }
   return { candidate, score };
@@ -488,11 +511,12 @@ export function generateLevel({ size, shape = 'rect', target = 10, seed = 1, han
     const maxPlacements = target * 14 + 180;
 
     let failStreak = 0;
-    let candidateContext = createCandidateContext(active, occupied, size, cage);
+    let candidateContext = createCandidateContext(active, occupied, size, cage, arrows);
     while (arrows.length < target && placements < maxPlacements) {
       placements++;
       let best = null;
-      const tries = occupied.size / active.size > 0.55 ? 60 : 32; // search harder as board fills
+      const tries = (occupied.size / active.size > 0.55 ? 60 : 32)
+        + Math.round(28 * Math.max(0, Math.min(1, difficulty || 0))); // search harder as board fills / difficulty rises
       for (let t = 0; t < tries; t++) {
         const cand = genCandidate(rng, size, active, occupied, arrows, difficulty, cage, placedRayKeys, candidateContext);
         if (cand && (!best || cand.score > best.score)) best = cand;
@@ -505,7 +529,7 @@ export function generateLevel({ size, shape = 'rect', target = 10, seed = 1, han
       for (const [r, c] of arrow.cells) occupied.set(key(r, c, size), arrow.id);
       const head = arrow.cells[arrow.cells.length - 1];
       placedRayKeys.push(new Set(rayCells(head, arrow.dir, size).map(([r, c]) => key(r, c, size))));
-      candidateContext = createCandidateContext(active, occupied, size, cage);
+      candidateContext = createCandidateContext(active, occupied, size, cage, arrows);
     }
 
     // Step C: validate geometry and topological peel before accepting a level.
