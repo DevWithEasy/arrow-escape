@@ -33,8 +33,17 @@ try {
   assert.deepEqual(await first.promise, generateLevel(LEVELS[99]));
   const second = client.requestLevelInWorker(LEVELS[99]);
   assert.equal(MockWorker.instances.length, 1, 'worker should be reused');
+  assert.deepEqual(await second.promise, generateLevel(LEVELS[99]));
   second.cancel();
-  assert.equal(await second.promise, null, 'cancelled requests should resolve as stale');
+  assert.equal(MockWorker.instances[0].terminated, undefined, 'cancelling an already-finished request must not terminate the reusable Worker');
+
+  const third = client.requestLevelInWorker(LEVELS[99]);
+  third.cancel();
+  assert.equal(await third.promise, null);
+  assert.equal(MockWorker.instances[0].terminated, true, 'cancelling active generation must stop the running Worker');
+  const fourth = client.requestLevelInWorker(LEVELS[99]);
+  assert.equal(MockWorker.instances.length, 2, 'a fresh request must create a Worker after active cancellation');
+  assert.deepEqual(await fourth.promise, generateLevel(LEVELS[99]));
 
   client.disposeLevelGenerator();
   delete globalThis.Worker;

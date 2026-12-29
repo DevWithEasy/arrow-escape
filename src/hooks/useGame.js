@@ -1,11 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { generateLevel, endlessConfig, buildOccupied, checkRay, findFreeArrows, rayCells, DIRS } from '../game/generator.js';
+import { generateLevel, endlessConfig, buildOccupancyGrid, buildOccupied, checkRay, findFreeArrows, rayCells, DIRS } from '../game/generator.js';
 import { LEVELS } from '../game/levelConfigs.js';
+import { TUTORIAL_LEVEL_COUNT } from '../game/tutorialLevels.js';
 import { requestLevelInWorker, shouldUseGeneratorWorker } from '../game/levelGeneratorClient.js';
 import { audio } from '../game/audio.js';
 import { claimGift, formatGiftCooldown, getComboMultiplier, getLevelClearReward } from '../game/economy.js';
 import { CELL, ESCAPE_MS } from '../game/constants.js';
-import { createDefaultSave, loadSave, persistSave } from '../game/save.js';
+import { createDefaultSave, loadSave, persistSave, unitVolume } from '../game/save.js';
+import { getChapter } from '../game/chapters.js';
+import { dailyConfig, dailyDate, dailyLevel, dailyStatus, previousDayOf, recordDailyResult } from '../game/daily.js';
+import { achievementsAfterClear, evaluateAchievements } from '../game/achievements.js';
+import { buildShareSummary, shareResult } from '../game/shareCard.js';
+import { normaliseLocale, t } from '../game/i18n.js';
+import { bucketDuration, bucketMoves, clearQueue, configureAnalytics, flush, hydrateQueue, track } from '../game/analytics.js';
+import { clearCrashQueue, configureCrashReporting, flushCrashes, hydrateCrashQueue, reportCrash } from '../game/crash.js';
+import { hasConsent, setConsent } from '../game/consent.js';
+import { configureCloud, deleteCloudData as removeCloudData, downloadSave, exportSave as serialiseSave, transferGuestSave, uploadSave } from '../game/cloud.js';
+import { recordLevelResult } from '../game/progression.js';
 import { haptic } from '../game/haptics.js';
 import { useRunTimers } from './useRunTimers.js';
 import { useBoardView } from './useBoardView.js';
@@ -42,13 +53,26 @@ export function useGame() {
   const [revived, setRevived] = useState(false);
   const [winReward, setWinReward] = useState(false);
   const [toast, setToast] = useState(null);
+  // Screen-reader announcements, split by urgency. A zero-width space is
+  // alternated in so repeating the same message still re-triggers the live
+  // region (screen readers ignore identical text updates).
+  const [announcement, setAnnouncement] = useState({ polite: '', assertive: '', id: 0 });
+  // Achievement ids unlocked by the most recent clear, so the result screen and
+  // the toast can name them.
+  const [newlyUnlocked, setNewlyUnlocked] = useState([]);
+  // Power-ups spent on the board that just finished; shown on the result screen
+  // as the "clean run" signal and the replay goal.
+  const [powerupsUsed, setPowerupsUsed] = useState(0);
   const [floating, setFloating] = useState([]);
+  const [canUndo, setCanUndo] = useState(false);
   const [runId, setRunId] = useState(0);
   const [clock, setClock] = useState(() => Date.now());
 
   const arrowsRef = useRef(arrows); arrowsRef.current = arrows;
   const heartsRef = useRef(hearts); heartsRef.current = hearts;
   const saveRef = useRef(save); saveRef.current = save;
+  const localeRef = useRef('en');
+  const locale = normaliseLocale(save.locale); localeRef.current = locale;
   const scoreRef = useRef(0);
   const movesRef = useRef(0);
   const comboRef = useRef(0);
@@ -57,7 +81,33 @@ export function useGame() {
   const generationRequestRef = useRef(null);
   const generationTokenRef = useRef(0);
   const generationTimerRef = useRef(null);
+  const lastMoveSnapshotRef = useRef(null);
+  // Highest combo multiplier already announced, so the live region is not
+  // spammed on every consecutive arrow.
+  const maxMultiplierRef = useRef(1);
+  // Power-ups spent on the current board; drives the "clean run" achievement
+  // and the replay goal shown on the result screen.
+  const powerupsUsedRef = useRef(0);
+  // When the current run started, for the coarse duration bucket.
+  const runStartedAtRef = useRef(0);
+  const sessionStartedAtRef = useRef(Date.now());
+
+  /**
+   * Record one analytics event against the current save.
+   *
+   * The consent gate lives inside `track`, so this wrapper cannot opt anyone
+   * in. Events carry no free text: only numbers, small enums and coarse
+   * buckets, which is what makes the payload safe to send at all.
+   */
+  const emit = useCallback((name, props) => {
+    track(saveRef.current, name, props);
+  }, []);
+  const undoUsedRef = useRef(false);
+  const winTimerRef = useRef(null);
+  const heartsTimerRef = useRef(null);
   const onArrowClickRef = useRef(null);
+  const lifecycleRef = useRef({ screen, modal, isGenerating });
+  lifecycleRef.current = { screen, modal, isGenerating };
   const selectArrow = useCallback((arrow) => onArrowClickRef.current?.(arrow), []);
 
   function feedback(pattern) {
@@ -71,7 +121,73 @@ export function useGame() {
 
   // Persistence
   useEffect(() => { persistSave(save); }, [save]);
-  useEffect(() => { audio.enabled = save.sound; }, [save.sound]);
+
+  // Telemetry transports are injected, never hard-coded, so the shipped build
+  // has no endpoint and no network call. Both are consent-gated inside the
+  // modules themselves; wiring them here does not opt anyone in.
+  useEffect(() => {
+    const store = typeof localStorage !== 'undefined' ? localStorage : null;
+    configureAnalytics({ send: null, store });
+    configureCrashReporting({ send: null, store });
+    hydrateQueue(store);
+    hydrateCrashQueue(store);
+    track(saveRef.current, 'session_start', { locale: normaliseLocale(saveRef.current.locale) });
+    return () => {
+      track(saveRef.current, 'session_end', {
+        durationBucket: bucketDuration(Date.now() - (sessionStartedAtRef.current || Date.now())),
+      });
+      flush(saveRef.current);
+      flushCrashes(saveRef.current);
+    };
+  }, []);
+  // Expose the active language to CSS and assistive tech. `:lang(bn)` picks the
+  // Bengali font stack and the extra line-height conjuncts need, and screen
+  // readers switch voice from the document language.
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const tag = locale === 'bn' ? 'bn' : 'en';
+    document.documentElement.lang = tag;
+  }, [locale]);
+  useEffect(() => { audio.setEnabled(save.sound); }, [save.sound]);
+  useEffect(() => {
+    audio.setVolumes({ music: save.musicVolume, sfx: save.sfxVolume });
+  }, [save.musicVolume, save.sfxVolume]);
+
+  // iOS Safari only starts audio from a real gesture, so unlock on the first
+  // pointer/key interaction instead of on mount.
+  useEffect(() => {
+    const unlock = () => { audio.unlock(); };
+    window.addEventListener('pointerdown', unlock, { once: true });
+    window.addEventListener('keydown', unlock, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, []);
+
+  // Generative chapter music: runs only during active, uninterrupted play.
+  useEffect(() => {
+    const active = screen === 'game' && !modal && !isGenerating && save.sound;
+    if (!active) { audio.stopMusic(); return; }
+    audio.setMusicProfile(mode === 'endless' ? 'summit' : getChapter(levelIndex).id);
+    audio.startMusic();
+  }, [screen, modal, isGenerating, save.sound, mode, levelIndex]);
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      if (typeof document === 'undefined') return;
+      if (document.visibilityState === 'hidden') {
+        audio.suspend();
+        const current = lifecycleRef.current;
+        if (current.screen === 'game' && !current.modal && !current.isGenerating && !inputLockedRef.current) {
+          setModal('pause');
+        }
+      } else {
+        audio.resume();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, []);
   useEffect(() => {
     if (screen !== 'menu') return;
     setClock(Date.now());
@@ -84,7 +200,21 @@ export function useGame() {
     fitScreen, zoomCenter, zoomPercent, isZoomedIn,
     onPointerDown, onPointerMove, onPointerUp,
     resetGestures, resetFit, suppressClickRef,
-  } = useBoardView({ screen, runId, boardPx, modal, inputLockedRef, schedule });
+  } = useBoardView({ screen, isGenerating, runId, boardPx, modal, inputLockedRef, schedule });
+
+  const announce = useCallback((text, options = {}) => {
+    if (!text) return;
+    const assertive = options.assertive === true;
+    setAnnouncement(prev => {
+      const tick = prev.id % 2 === 0 ? '\u200B' : '';
+      const message = `${text}${tick}`;
+      return {
+        polite: assertive ? prev.polite : message,
+        assertive: assertive ? message : prev.assertive,
+        id: prev.id + 1,
+      };
+    });
+  }, []);
 
   const showToast = useCallback((text) => {
     setToast({ text, id: Date.now() });
@@ -114,8 +244,19 @@ export function useGame() {
     setSave(next);
   }
 
+  // Independent SFX / Music sliders. Values are clamped here as well as in the
+  // save normaliser so an out-of-range slider can never mute the game.
+  function setVolume(key, value) {
+    if (key !== 'musicVolume' && key !== 'sfxVolume') return;
+    const next = { ...saveRef.current, [key]: unitVolume(value, saveRef.current[key]) };
+    saveRef.current = next;
+    setSave(next);
+    audio.setVolumes({ music: next.musicVolume, sfx: next.sfxVolume });
+    if (key === 'sfxVolume' && next.sfxVolume > 0) audio.click();
+  }
+
   function resetProgress() {
-    if (!window.confirm('Reset all progress?')) return;
+    if (!window.confirm('Reset all progress?')) return false;
     const current = saveRef.current;
     const fresh = {
       ...createDefaultSave(current.sound),
@@ -127,6 +268,7 @@ export function useGame() {
     setSave(fresh);
     goToMenu();
     showToast('Progress reset');
+    return true;
   }
 
   // ---------- Level lifecycle ----------
@@ -147,6 +289,14 @@ export function useGame() {
     cancelGeneration();
     invalidateRun();
     clearTimers();
+    if (cfg.tutorial && cfg.powerup && (saveRef.current.powerups[cfg.powerup] || 0) <= 0) {
+      const next = {
+        ...saveRef.current,
+        powerups: { ...saveRef.current.powerups, [cfg.powerup]: 1 },
+      };
+      saveRef.current = next;
+      setSave(next);
+    }
     const token = generationTokenRef.current;
 
     const clearGenerationTimer = () => {
@@ -161,8 +311,16 @@ export function useGame() {
       setHearts(3); heartsRef.current = 3;
       scoreRef.current = 0; movesRef.current = 0; comboRef.current = 0;
       setScore(0); setMoves(0); setCombo(0); setExiting([]); setModal(null); setConfetti(false); setRevived(false); setWinReward(false);
+      maxMultiplierRef.current = 1;
+      powerupsUsedRef.current = 0;
+      setAnnouncement(prev => ({ polite: '', assertive: '', id: prev.id + 1 }));
       setEraserMode(false); setHintId(null); setCollision(null); setFlashId(null); setShakeId(null); setFloating([]); setToast(null);
       winScheduledRef.current = false;
+      lastMoveSnapshotRef.current = null;
+      undoUsedRef.current = false;
+      winTimerRef.current = null;
+      heartsTimerRef.current = null;
+      setCanUndo(false);
     };
 
     const failGeneration = error => {
@@ -185,10 +343,16 @@ export function useGame() {
       inputLockedRef.current = false;
       resetGestures(); resetFit();
       if (m === 'levels') setSave(prev => ({ ...prev, lastPlayed: idx }));
+      runStartedAtRef.current = Date.now();
+      if (m === 'daily') emit('daily_start');
+      else if (idx === 0 && cfg.tutorial === true) emit('tutorial_start');
+      emit('level_start', { level: m === 'endless' ? eN : idx, mode: m });
       setRunId(r => r + 1);
       setIsGenerating(false); setShowGenerationSpinner(false);
       setScreen('game');
-      audio.click();
+      const hidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
+      if (hidden) setModal('pause');
+      else audio.click();
       if (restart) showToast('Level restarted');
       return true;
     };
@@ -232,12 +396,38 @@ export function useGame() {
   }, [cancelGeneration, cancelTimer, clearTimers, showToast, invalidateRun, resetGestures, resetFit, schedule]);
 
   function startLevel(idx) { startWithCfg(LEVELS[idx], idx, 'levels', 1); }
+  function startTutorial() {
+    const next = {
+      ...saveRef.current,
+      coachSeen: false,
+      tutorial: { completed: false, dismissedStep: null },
+    };
+    saveRef.current = next;
+    setSave(next);
+    startLevel(0);
+  }
   function startEndless(n) { startWithCfg(endlessConfig(n), 0, 'endless', n); }
+
+  /**
+   * Load today's challenge board. The seed comes from the local calendar date,
+   * so the same device reproduces the same board after a reload or while
+   * offline.
+   */
+  function startDaily(date = dailyDate()) {
+    const today = dailyDate(date);
+    if (!today) return;
+    startWithCfg(dailyConfig(today), dailyLevel(today), 'daily', 0);
+  }
   function restartLevel() { startWithCfg(levelCfg, levelIndex, mode, endlessN, true); }
   function goToMenu() {
     cancelGeneration();
     invalidateRun();
     clearTimers();
+    winTimerRef.current = null;
+    heartsTimerRef.current = null;
+    lastMoveSnapshotRef.current = null;
+    undoUsedRef.current = false;
+    setCanUndo(false);
     setIsGenerating(false); setShowGenerationSpinner(false);
     inputLockedRef.current = true;
     resetGestures();
@@ -248,33 +438,96 @@ export function useGame() {
 
   function handleWin() {
     if (arrowsRef.current.length !== 0 || winScheduledRef.current) return;
+    winTimerRef.current = null;
     winScheduledRef.current = true;
     inputLockedRef.current = true;
     setEraserMode(false);
     audio.win(); feedback([20, 40, 20]); setConfetti(true);
-    const starsEarned = Math.max(1, Math.min(3, heartsRef.current));
+    if (levelCfg.animal) { audio.cage(); feedback([15, 30, 15, 30]); }
     const finalScore = scoreRef.current;
-    const scoreKey = mode === 'levels' ? `level-${levelIndex}` : `endless-${endlessN}`;
+    const relaxed = saveRef.current.relaxed === true;
     const clearReward = getLevelClearReward(levelIndex, mode);
-    const earnedMilestone = Boolean(clearReward.hint);
+    const earnedMilestone = !relaxed && Boolean(clearReward.hint);
     setWinReward(earnedMilestone);
+    const stars = Math.min(relaxed ? 1 : 3, Math.max(1, heartsRef.current));
+    const isTutorialFinish = mode === 'levels' && levelIndex === TUTORIAL_LEVEL_COUNT - 1;
+    const today = dailyDate();
+
+    // Compute the retention outcome from the pre-win save so the toast can name
+    // exactly what this clear unlocked.
+    const before = saveRef.current;
+    const outcome = achievementsAfterClear(before, {
+      perfect: heartsRef.current >= 3,
+      noPowerup: powerupsUsedRef.current === 0,
+      tutorialDone: isTutorialFinish,
+      maxCombo: maxMultiplierRef.current,
+      maxLevelCleared: mode === 'levels' ? levelIndex : 0,
+      endlessBest: mode === 'endless' ? endlessN : 0,
+      dailyStreak: mode === 'daily'
+        ? (before.daily?.lastDate === previousDayOf(today) ? (before.daily?.streak || 0) + 1 : 1)
+        : Number(before.daily?.streak) || 0,
+    });
+    setNewlyUnlocked(outcome.newlyUnlocked);
+    setPowerupsUsed(powerupsUsedRef.current);
+
+    // Coarse completion telemetry: enough to see a difficulty cliff, not
+    // enough to reconstruct a session. All props are numbers or buckets.
+    const durationBucket = bucketDuration(Date.now() - runStartedAtRef.current);
+    const movesBucket = bucketMoves(movesRef.current);
+    if (mode === 'daily') {
+      emit('daily_clear', { stars, movesBucket, durationBucket });
+    }
+    emit('level_clear', {
+      level: mode === 'endless' ? endlessN : levelIndex,
+      mode,
+      stars,
+      movesBucket,
+      hearts: heartsRef.current,
+      powerupsUsed: powerupsUsedRef.current,
+      durationBucket,
+    });
+    if (isTutorialFinish) emit('tutorial_complete', { durationBucket });
+    for (const id of outcome.newlyUnlocked) emit('achievement_unlocked', { achievement: id });
+
     setSave(prev => {
-      const bestScores = {
-        ...(prev.bestScores || {}),
-        [scoreKey]: Math.max(prev.bestScores?.[scoreKey] || 0, finalScore),
-      };
-      if (mode === 'levels') {
-        const stars = { ...prev.stars, [levelIndex]: Math.max(prev.stars[levelIndex] || 0, starsEarned) };
-        const unlocked = Math.min(LEVELS.length - 1, Math.max(prev.unlocked, levelIndex + 1));
-        const powerups = earnedMilestone ? {
-          ...prev.powerups,
-          hint: prev.powerups.hint + clearReward.hint,
-        } : prev.powerups;
-        return { ...prev, stars, unlocked, bestScores, powerups, lastPlayed: Math.min(LEVELS.length - 1, levelIndex + 1) };
+      let next = recordLevelResult(prev, {
+        mode,
+        levelIndex,
+        endlessN,
+        hearts: heartsRef.current,
+        score: finalScore,
+        rewardHint: clearReward.hint || 0,
+        relaxed,
+        levelCount: LEVELS.length,
+      });
+      if (isTutorialFinish) {
+        next = {
+          ...next,
+          coachSeen: true,
+          tutorial: { ...next.tutorial, completed: true, dismissedStep: null },
+        };
       }
-      return { ...prev, endlessBest: Math.max(prev.endlessBest, endlessN), bestScores };
+      if (mode === 'daily') {
+        next = recordDailyResult(next, today, {
+          cleared: true, score: finalScore, stars, moves: movesRef.current,
+        });
+      }
+      const updated = achievementsAfterClear(next, {
+        perfect: heartsRef.current >= 3,
+        noPowerup: powerupsUsedRef.current === 0,
+        tutorialDone: isTutorialFinish,
+        maxCombo: maxMultiplierRef.current,
+        maxLevelCleared: mode === 'levels' ? levelIndex : 0,
+        endlessBest: mode === 'endless' ? endlessN : 0,
+        dailyStreak: Number(next.daily?.streak) || 0,
+      });
+      return { ...next, achievements: { unlocked: updated.unlocked, counters: updated.counters } };
     });
     setModal('complete');
+    announce(
+      `${levelCfg.animal ? 'Animal rescued. ' : ''}Level complete. ${stars} ${stars === 1 ? 'star' : 'stars'}. Score ${finalScore}.`,
+      { assertive: true },
+    );
   }
 
   function removeArrowById(id, animMode = 'slide') {
@@ -287,6 +540,10 @@ export function useGame() {
     const multiplier = getComboMultiplier(comboValue);
     const gained = (100 + arrow.cells.length * 10) * multiplier;
     setCombo(comboValue);
+    if (multiplier > maxMultiplierRef.current) {
+      maxMultiplierRef.current = multiplier;
+      announce(`Combo times ${multiplier}.`);
+    }
     let dx = 0, dy = 0;
     if (animMode === 'slide') {
       const head = arrow.cells[arrow.cells.length - 1];
@@ -307,14 +564,64 @@ export function useGame() {
     const fid = Date.now() + Math.random();
     setFloating(prev => [...prev, { id: fid, x: (head[1] + 0.5) * CELL, y: (head[0] + 0.5) * CELL, text: `+${gained}${multiplier > 1 ? ` ×${multiplier}` : ''}` }]);
     schedule(() => setFloating(prev => prev.filter(f => f.id !== fid)), 900);
-    if (remaining.length === 0) schedule(handleWin, animMode === 'erase' ? 620 : ESCAPE_MS + 150);
+    if (remaining.length === 0) {
+      winTimerRef.current = schedule(handleWin, animMode === 'erase' ? 620 : ESCAPE_MS + 150);
+    }
   }
 
   function dismissCoach() {
-    if (mode !== 'levels' || levelIndex !== 0 || saveRef.current.coachSeen) return;
-    const next = { ...saveRef.current, coachSeen: true };
+    if (mode !== 'levels' || levelIndex >= TUTORIAL_LEVEL_COUNT || saveRef.current.tutorial?.completed) return;
+    if (saveRef.current.tutorial?.dismissedStep === levelIndex) return;
+    const next = {
+      ...saveRef.current,
+      coachSeen: true,
+      tutorial: { ...saveRef.current.tutorial, dismissedStep: levelIndex },
+    };
     saveRef.current = next;
     setSave(next);
+  }
+
+  function captureMoveSnapshot() {
+    if (undoUsedRef.current) return;
+    lastMoveSnapshotRef.current = {
+      arrows: [...arrowsRef.current],
+      hearts: heartsRef.current,
+      score: scoreRef.current,
+      moves: movesRef.current,
+      combo: comboRef.current,
+      eraser: saveRef.current.powerups.eraser || 0,
+    };
+    setCanUndo(true);
+  }
+
+  function undoMove() {
+    const snapshot = lastMoveSnapshotRef.current;
+    if (!snapshot || modal) return;
+    if (winTimerRef.current != null) {
+      cancelTimer(winTimerRef.current);
+      winTimerRef.current = null;
+    }
+    if (heartsTimerRef.current != null) {
+      cancelTimer(heartsTimerRef.current);
+      heartsTimerRef.current = null;
+    }
+    arrowsRef.current = snapshot.arrows; setArrows(snapshot.arrows);
+    heartsRef.current = snapshot.hearts; setHearts(snapshot.hearts);
+    scoreRef.current = snapshot.score; setScore(snapshot.score);
+    movesRef.current = snapshot.moves; setMoves(snapshot.moves);
+    comboRef.current = snapshot.combo; setCombo(snapshot.combo);
+    const nextSave = {
+      ...saveRef.current,
+      powerups: { ...saveRef.current.powerups, eraser: snapshot.eraser },
+    };
+    saveRef.current = nextSave; setSave(nextSave);
+    setExiting([]); setFloating([]); setFlashId(null); setShakeId(null); setCollision(null); setHintId(null);
+    inputLockedRef.current = false;
+    lastMoveSnapshotRef.current = null;
+    undoUsedRef.current = true;
+    setCanUndo(false);
+    audio.click(); feedback(12);
+    showToast('Last move undone · one undo per level');
   }
 
   function onArrowClick(arrow) {
@@ -327,14 +634,18 @@ export function useGame() {
         showToast('Out of Erasers! Get free ones in the menu 🎁');
         return;
       }
+      captureMoveSnapshot();
       // Deduct only when an arrow is actually erased, never on toggle/restart.
       setSave(prev => ({ ...prev, powerups: { ...prev.powerups, eraser: Math.max(0, prev.powerups.eraser - 1) } }));
       setEraserMode(false);
+      powerupsUsedRef.current += 1;
+      emit('powerup_use', { powerup: 'eraser', level: levelIndex });
       removeArrowById(arrow.id, 'erase');
       showToast('Erased!');
       return;
     }
-    const occ = buildOccupied(arrowsRef.current, size);
+    captureMoveSnapshot();
+    const occ = buildOccupancyGrid(arrowsRef.current, size) || buildOccupied(arrowsRef.current, size);
     const { free, blocker } = checkRay(arrow, occ, size, { cage });
     if (free) { removeArrowById(arrow.id, 'slide'); return; }
     // Blocked
@@ -351,11 +662,26 @@ export function useGame() {
       heartsRef.current = nh; setHearts(nh);
     }
     showToast(relaxed ? 'Relaxed mode — no heart lost' : blocker?.cage ? 'Blocked by cage! −1 ❤️' : 'Wrong Click! −1 ❤️');
+    announce(
+      relaxed
+        ? 'Blocked. No heart lost in practice mode.'
+        : `Wrong tap. ${nh} ${nh === 1 ? 'heart' : 'hearts'} left.`,
+      { assertive: true },
+    );
     if (!relaxed && nh <= 0) {
       // Lock immediately; the modal delay must not allow extra clicks.
+      emit('level_fail', {
+        level: mode === 'endless' ? endlessN : levelIndex,
+        mode,
+        hearts: 0,
+        durationBucket: bucketDuration(Date.now() - runStartedAtRef.current),
+      });
       inputLockedRef.current = true;
       setEraserMode(false);
-      schedule(() => { setModal('hearts'); audio.lose(); }, 720);
+      heartsTimerRef.current = schedule(() => {
+        heartsTimerRef.current = null;
+        setModal('hearts'); audio.lose();
+      }, 720);
     }
   }
   onArrowClickRef.current = onArrowClick;
@@ -363,7 +689,7 @@ export function useGame() {
     screen,
     inputLockedRef,
     actions: {
-      modal, eraserMode, isGenerating, useHint, toggleEraser, useWand, toggleGuides, restartLevel,
+      modal, eraserMode, isGenerating, useHint, toggleEraser, useWand, toggleGuides, restartLevel, undoMove,
       zoomCenter, fitScreen, goToMenu,
       resume: () => { setModal(null); audio.click(); },
       cancelEraser: () => { setEraserMode(false); audio.click(); showToast('Eraser cancelled'); },
@@ -379,7 +705,10 @@ export function useGame() {
     if (!free.length) { showToast('No free arrow — try Eraser!'); return; }
     const pick = free[0];
     setSave(prev => ({ ...prev, powerups: { ...prev.powerups, hint: Math.max(0, prev.powerups.hint - 1) } }));
+    powerupsUsedRef.current += 1;
+    emit('powerup_use', { powerup: 'hint', level: levelIndex });
     setHintId(pick.id); audio.hint();
+    announce(`Hint shown on an arrow. ${Math.max(0, saveRef.current.powerups.hint - 1)} hints left.`);
     // Pan to the hinted arrow
     const head = pick.cells[pick.cells.length - 1];
     const cx = (head[1] + 0.5) * CELL, cy = (head[0] + 0.5) * CELL;
@@ -395,10 +724,11 @@ export function useGame() {
   function toggleEraser() {
     if (modal || inputLockedRef.current) return;
     dismissCoach();
-    if (eraserMode) { setEraserMode(false); showToast('Eraser cancelled'); return; }
+    if (eraserMode) { setEraserMode(false); showToast('Eraser cancelled'); announce('Eraser cancelled.'); return; }
     if (saveRef.current.powerups.eraser <= 0) { showToast('Out of Erasers! Get free ones in the menu 🎁'); return; }
     // The charge is deducted in onArrowClick only after a real erase.
     setEraserMode(true); audio.click(); showToast('Eraser ready — tap any arrow!');
+    announce('Eraser ready. Tap any arrow to remove it.');
   }
   function useWand() {
     if (modal || inputLockedRef.current) return;
@@ -411,8 +741,16 @@ export function useGame() {
       picks.push(free[0]); rem = rem.filter(a => a.id !== free[0].id);
     }
     if (!picks.length) { showToast('No free arrows for the Wand'); return; }
+    // Wand removes several arrows on a timer, so its multi-step batch is not
+    // compatible with the one-step direct-tap recovery snapshot.
+    lastMoveSnapshotRef.current = null;
+    undoUsedRef.current = true;
+    setCanUndo(false);
     setSave(prev => ({ ...prev, powerups: { ...prev.powerups, wand: Math.max(0, prev.powerups.wand - 1) } }));
+    powerupsUsedRef.current += 1;
+    emit('powerup_use', { powerup: 'wand', level: levelIndex });
     audio.wand();
+    announce(`Wand used. Removing ${picks.length} ${picks.length === 1 ? 'arrow' : 'arrows'}.`);
     picks.forEach((a, i) => schedule(() => {
       if (!inputLockedRef.current) removeArrowById(a.id, 'slide');
     }, i * 430));
@@ -427,10 +765,12 @@ export function useGame() {
     inputLockedRef.current = false;
     setRevived(true); heartsRef.current = 2; setHearts(2);
     setModal(null); audio.heart(); showToast('Revived with 2 hearts! ❤️');
+    announce('Revived with 2 hearts.');
   }
   function nextLevel() {
     audio.click();
     if (mode === 'endless') { startEndless(endlessN + 1); return; }
+    if (mode === 'daily') { goToMenu(); return; }
     if (levelIndex < LEVELS.length - 1) startLevel(levelIndex + 1);
     else goToMenu();
   }
@@ -443,14 +783,106 @@ export function useGame() {
   }
   function resume() { setModal(null); }
 
+  function setLocale(next) {
+    const value = normaliseLocale(next);
+    setSave(prev => ({ ...prev, locale: value }));
+    emit('language_changed', { locale: value });
+  }
+
+  /**
+   * Share the board that was just completed. The summary is built from values
+   * already in memory, so it works offline and needs no server.
+   */
+  async function shareToday() {
+    const nav = typeof navigator !== 'undefined' ? navigator : null;
+    const result = await shareResult(nav, localeRef.current, shareSummary);
+    if (result.method === 'failed') setToast(t(localeRef.current, 'common.shareFailed'));
+    return result;
+  }
+
+  /**
+   * Toggle one consent purpose.
+   *
+   * Revoking is immediate: the queued telemetry is dropped in the same tick so
+   * a purpose the player just switched off cannot be flushed later.
+   */
+  function toggleConsent(purpose) {
+    const granted = !hasConsent(saveRef.current, purpose);
+    const next = setConsent(saveRef.current, purpose, granted);
+    saveRef.current = next;
+    setSave(next);
+    if (!granted) {
+      clearQueue();
+      clearCrashQueue();
+    }
+    showToast(t(localeRef.current, 'toast.consentUpdated'));
+    if (granted) {
+      // A newly granted purpose may flush whatever was already queued.
+      flush(next);
+      flushCrashes(next);
+    }
+  }
+
+  /** Download the save as a JSON file the player owns outright. */
+  function exportSaveToFile() {
+    try {
+      const blob = new Blob([serialiseSave(saveRef.current)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'arrow-escape-save.json';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      showToast(t(localeRef.current, 'toast.exported'));
+      return true;
+    } catch {
+      showToast(t(localeRef.current, 'toast.exportFailed'));
+      return false;
+    }
+  }
+
+  /** Delete the cloud record. Local progress is deliberately left alone. */
+  async function deleteCloudBackup() {
+    const ok = await removeCloudData(saveRef.current);
+    showToast(t(localeRef.current, ok ? 'toast.cloudDeleted' : 'toast.cloudUnavailable'));
+    return ok;
+  }
+
+  const today = dailyDate();
+  const dailyInfo = dailyStatus(save, today);
+  const unlockedList = evaluateAchievements(save.achievements?.counters || {});
+  const shareSummary = buildShareSummary({
+    levelIndex,
+    daily: mode === 'daily',
+    dateString: mode === 'daily' ? today : null,
+    stars: hearts,
+    score,
+    moves,
+    hearts,
+    powerupsUsed: powerupsUsedRef.current,
+  });
+
   const menuProps = {
     save,
     clock,
     onStartLevel: startLevel,
+    onReplayTutorial: startTutorial,
     onStartEndless: startEndless,
     onClaimGift: claimFreeGift,
     onToggleSound: () => toggleSetting('sound'),
+    onToggleSetting: toggleSetting,
+    onSetVolume: setVolume,
     onReset: resetProgress,
+    onStartDaily: startDaily,
+    onSetLocale: setLocale,
+    onToggleConsent: toggleConsent,
+    onExportSave: exportSaveToFile,
+    onDeleteCloud: deleteCloudBackup,
+    dailyInfo,
+    unlocked: unlockedList,
+    newlyUnlocked,
     toast,
     highContrast: save.highContrast,
   };
@@ -461,8 +893,11 @@ export function useGame() {
     confetti, revived, winReward, toast, floating, size, boardPx,
     boardRef, boardTransformRef, viewRef, fitScreen, zoomCenter, zoomPercent, isZoomedIn,
     onPointerDown, onPointerMove, onPointerUp, selectArrow, restartLevel, goToMenu,
-    toggleSetting, resetProgress, useHint, toggleEraser, useWand, toggleGuides,
-    revive, nextLevel, pause, resume,
+    toggleSetting, setVolume, resetProgress, useHint, toggleEraser, useWand, toggleGuides,
+    revive, nextLevel, pause, resume, canUndo, undoMove, dismissCoach,
+    shareToday, shareSummary, newlyUnlocked, powerupsUsed, locale: localeRef.current,
+    chapter: getChapter(levelIndex),
+    announcement,
   };
   return { screen, menuProps, gameProps };
 }

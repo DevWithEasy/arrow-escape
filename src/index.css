@@ -1,21 +1,199 @@
+@import './styles/tokens.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   Base
+   ========================================================================== */
 * { -webkit-tap-highlight-color: transparent; }
 html, body, #root { height: 100%; margin: 0; overscroll-behavior: none; }
-body { font-family: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f8fafc; color: #0f172a; }
+body {
+  font-family: var(--font-ui);
+  background: var(--surface-canvas);
+  color: var(--ink);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Bengali is marked with `lang="bn"`. Conjunct clusters and matras need more
+   vertical room than Latin text at the same size, and long compound words need
+   permission to break rather than overflow their container. */
+:lang(bn) {
+  font-family: var(--font-bengali), var(--font-ui);
+  line-height: calc(var(--leading-normal) + 0.35);
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  hyphens: auto;
+}
+/* Bengali has no upper case, so text-transform would be a no-op at best and a
+   broken glyph mapping at worst. */
+:lang(bn) .uppercase,
+:lang(bn).uppercase { text-transform: none; }
 button { touch-action: manipulation; }
 
-/* Board container dot pattern */
+/* ==========================================================================
+   Chapter themes — applied to the board + menu chrome by level range.
+   ========================================================================== */
+.chapter-tutorial {
+  --chapter-bg: linear-gradient(160deg, #f0fdf4 0%, #ecfeff 55%, #eef2ff 100%);
+  --chapter-dot: #cbd5e1;
+  --chapter-accent: #0f766e;
+  --chapter-accent-soft: #ccfbf1;
+  --chapter-ink: #134e4a;
+}
+.chapter-meadow {
+  --chapter-bg: linear-gradient(160deg, #f0fdf4 0%, #f7fee7 50%, #ecfccb 100%);
+  --chapter-dot: #d9f99d;
+  --chapter-accent: #4d7c0f;
+  --chapter-accent-soft: #ecfccb;
+  --chapter-ink: #1a2e05;
+}
+.chapter-river {
+  --chapter-bg: linear-gradient(160deg, #eff6ff 0%, #e0f2fe 50%, #cffafe 100%);
+  --chapter-dot: #bae6fd;
+  --chapter-accent: #0369a1;
+  --chapter-accent-soft: #e0f2fe;
+  --chapter-ink: #0c4a6e;
+}
+.chapter-canyon {
+  --chapter-bg: linear-gradient(160deg, #fff7ed 0%, #ffedd5 50%, #fef3c7 100%);
+  --chapter-dot: #fed7aa;
+  --chapter-accent: #b45309;
+  --chapter-accent-soft: #ffedd5;
+  --chapter-ink: #431407;
+}
+.chapter-summit {
+  --chapter-bg: linear-gradient(160deg, #f5f3ff 0%, #ede9fe 50%, #e0e7ff 100%);
+  --chapter-dot: #c7d2fe;
+  --chapter-accent: #4338ca;
+  --chapter-accent-soft: #e0e7ff;
+  --chapter-ink: #1e1b4b;
+}
+.chapter-legend {
+  --chapter-bg: linear-gradient(160deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
+  --chapter-dot: #475569;
+  --chapter-accent: #a5b4fc;
+  --chapter-accent-soft: #312e81;
+  --chapter-ink: #e0e7ff;
+}
+
+/* Board surface picks up the active chapter theme. */
+.board-surface {
+  background-color: var(--surface-board);
+  background-image: var(--chapter-bg, none);
+}
+.board-surface .dot-bg {
+  background-color: transparent;
+  background-image: radial-gradient(circle, var(--chapter-dot, var(--board-dot)) 1.2px, transparent 1.3px);
+  background-size: 22px 22px;
+}
+
+/* ==========================================================================
+   Shared UI primitives (thin classes over tokens — used by every screen)
+   ========================================================================== */
+.ui-surface {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+.ui-surface-sunken {
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.ui-label {
+  font-size: var(--text-2xs);
+  font-weight: 800;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.ui-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 800;
+  color: var(--ink-muted);
+  box-shadow: var(--shadow-xs);
+}
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  border-radius: var(--radius-md);
+  font-weight: 800;
+  font-size: var(--text-base);
+  transition: transform var(--dur-fast) var(--ease-standard),
+              background-color var(--dur-fast) var(--ease-standard),
+              border-color var(--dur-fast) var(--ease-standard),
+              color var(--dur-fast) var(--ease-standard);
+}
+.ui-btn:active { transform: scale(0.985); }
+.ui-btn-primary {
+  background: var(--ink-strong);
+  color: var(--ink-inverse);
+  box-shadow: var(--shadow-md);
+}
+.ui-btn-primary:hover { background: var(--ink); }
+.ui-btn-secondary {
+  background: var(--surface-raised);
+  color: var(--ink);
+  border: 1px solid var(--border-control);
+  box-shadow: var(--shadow-xs);
+}
+.ui-btn-secondary:hover { border-color: var(--border-strong); }
+.ui-btn-accent {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--shadow-md);
+}
+.ui-btn-accent:hover { background: var(--accent-strong); }
+.ui-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-control);
+  color: var(--ink-muted);
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--dur-fast) var(--ease-standard),
+              border-color var(--dur-fast) var(--ease-standard),
+              color var(--dur-fast) var(--ease-standard);
+}
+.ui-icon-btn:hover { border-color: var(--border-strong); color: var(--ink-strong); }
+.ui-icon-btn:active { transform: scale(0.94); }
+
+/* ==========================================================================
+   Board performance
+   ========================================================================== */
+.board-transform { will-change: transform; }
+.board-gesturing .arrow-hit { display: none; }
 .dot-bg {
   background-color: #ffffff;
   background-image: radial-gradient(circle, #eef2f7 1.2px, transparent 1.3px);
   background-size: 22px 22px;
 }
 
+/* ==========================================================================
+   Animation vocabulary — all durations read from tokens
+   ========================================================================== */
 @keyframes shakeAnim {
-  0%,100% { transform: translate(0,0); }
+  0%, 100% { transform: translate(0, 0); }
   15% { transform: translate(-5px, 2px); }
   30% { transform: translate(5px, -2px); }
   45% { transform: translate(-4px, -2px); }
@@ -23,96 +201,137 @@ button { touch-action: manipulation; }
   75% { transform: translate(-3px, 1px); }
   90% { transform: translate(2px, -1px); }
 }
-.animate-shake { animation: shakeAnim .45s ease-in-out; transform-box: fill-box; }
+.animate-shake { animation: shakeAnim var(--dur-slower) var(--ease-standard); transform-box: fill-box; }
 
 @keyframes hintPulse {
-  0%,100% { filter: drop-shadow(0 0 2px rgba(34,197,94,.9)); }
-  50% { filter: drop-shadow(0 0 12px rgba(34,197,94,1)); }
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(21, 128, 61, 0.9)); }
+  50% { filter: drop-shadow(0 0 12px rgba(21, 128, 61, 1)); }
 }
-.animate-hint { animation: hintPulse .7s ease-in-out infinite; }
+.animate-hint { animation: hintPulse var(--dur-loop-fast) var(--ease-standard) infinite; }
 
 @keyframes popIn {
-  0% { transform: scale(.85); opacity: 0; }
+  0% { transform: scale(0.85); opacity: 0; }
   70% { transform: scale(1.04); opacity: 1; }
   100% { transform: scale(1); opacity: 1; }
 }
-.animate-pop { animation: popIn .28s cubic-bezier(.34,1.56,.64,1) both; }
+.animate-pop { animation: popIn var(--dur-base) var(--ease-spring) both; }
 
 @keyframes toastIn {
   0% { transform: translate(-50%, 12px); opacity: 0; }
   100% { transform: translate(-50%, 0); opacity: 1; }
 }
-.animate-toast { animation: toastIn .2s ease-out both; }
+.animate-toast { animation: toastIn var(--dur-fast) var(--ease-out) both; }
 
 @keyframes floatUp {
   0% { transform: translateY(0); opacity: 1; }
   100% { transform: translateY(-34px); opacity: 0; }
 }
-.animate-float-up { animation: floatUp .85s ease-out both; }
+.animate-float-up { animation: floatUp var(--dur-float) var(--ease-out) both; }
 
 @keyframes xPop {
-  0% { transform: scale(.4); opacity: 0; }
+  0% { transform: scale(0.4); opacity: 0; }
   60% { transform: scale(1.25); opacity: 1; }
   100% { transform: scale(1); opacity: 1; }
 }
-.animate-xpop { animation: xPop .22s ease-out both; transform-box: fill-box; transform-origin: center; }
+.animate-xpop { animation: xPop var(--dur-fast) var(--ease-out) both; transform-box: fill-box; transform-origin: center; }
 
 @keyframes confettiFall {
   0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
-  100% { transform: translateY(110vh) rotate(720deg); opacity: .9; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0.9; }
 }
 .confetti-piece { animation: confettiFall linear both; }
 
 @keyframes bob {
-  0%,100% { transform: translateY(0); }
+  0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-4px); }
 }
-.animate-bob { animation: bob 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.animate-bob { animation: bob var(--dur-bob) var(--ease-standard) infinite; transform-box: fill-box; transform-origin: center; }
 
 @keyframes happyJump {
-  0%,100% { transform: translateY(0) scale(1); }
+  0%, 100% { transform: translateY(0) scale(1); }
   30% { transform: translateY(-14px) scale(1.06); }
-  55% { transform: translateY(0) scale(.97); }
+  55% { transform: translateY(0) scale(0.97); }
   75% { transform: translateY(-7px) scale(1.03); }
 }
-.animate-happy { animation: happyJump .7s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.animate-happy { animation: happyJump var(--dur-loop-fast) var(--ease-standard) infinite; transform-box: fill-box; transform-origin: center; }
 
 @keyframes heartRise {
   0% { transform: translateY(0); opacity: 0; }
   20% { opacity: 1; }
   100% { transform: translateY(-30px); opacity: 0; }
 }
-.animate-heart-rise { animation: heartRise 1.4s ease-out infinite; }
+.animate-heart-rise { animation: heartRise var(--dur-loop) var(--ease-out) infinite; }
 
 @keyframes heartLose {
   0% { transform: scale(1.6) rotate(-12deg); }
   100% { transform: scale(1) rotate(0deg); }
 }
-.animate-heart-lose { animation: heartLose .35s ease-out both; display:inline-block; }
+.animate-heart-lose { animation: heartLose var(--dur-slow) var(--ease-out) both; display: inline-block; }
 
 @keyframes fadeOutScale {
   from { opacity: 1; transform: scale(1); }
-  to { opacity: 0; transform: scale(.3); }
+  to { opacity: 0; transform: scale(0.3); }
 }
-.animate-erase { animation: fadeOutScale .38s ease-in both; transform-box: fill-box; transform-origin: center; }
+.animate-erase { animation: fadeOutScale var(--dur-blip) var(--ease-in) both; transform-box: fill-box; transform-origin: center; }
+
+/* Character idle life: blink + breathing, layered on top of bob/happy. */
+@keyframes blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+.animate-blink { animation: blink var(--dur-blink) var(--ease-standard) infinite; transform-box: fill-box; transform-origin: center; }
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
+.animate-breathe { animation: breathe var(--dur-breathe) var(--ease-standard) infinite; transform-box: fill-box; transform-origin: center bottom; }
+
+@keyframes earWiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-7deg); }
+  75% { transform: rotate(7deg); }
+}
+.animate-ear { animation: earWiggle var(--dur-ear) var(--ease-standard) infinite; transform-box: fill-box; transform-origin: center; }
+
+@keyframes cageSwing {
+  0% { transform: rotate(0deg); }
+  35% { transform: rotate(-16deg); }
+  70% { transform: rotate(6deg); }
+  100% { transform: rotate(0deg); }
+}
+.animate-cage-swing { animation: cageSwing var(--dur-slower) var(--ease-out) both; transform-box: fill-box; transform-origin: top center; }
+
+@keyframes victoryPop {
+  0% { transform: scale(0.6) translateY(10px); opacity: 0; }
+  60% { transform: scale(1.08) translateY(-4px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+.animate-victory { animation: victoryPop var(--dur-slow) var(--ease-spring) both; }
+
+@keyframes comboFlash {
+  0% { box-shadow: 0 0 0 0 rgba(67, 56, 202, 0.55); }
+  100% { box-shadow: 0 0 0 14px rgba(67, 56, 202, 0); }
+}
+.animate-combo-flash { animation: comboFlash var(--dur-slow) var(--ease-out) both; }
+
+@keyframes starPop {
+  0% { transform: scale(0.2) rotate(-25deg); opacity: 0; }
+  70% { transform: scale(1.2) rotate(6deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.animate-star-pop { animation: starPop var(--dur-slow) var(--ease-spring) both; display: inline-block; }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
 /* Clean press feedback without spoiling the puzzle with hover glow/shadows. */
-.arrow-interactive {
-  transition: opacity .12s ease;
-}
-.arrow-interactive:focus-visible {
-  outline: none;
-  filter: drop-shadow(0 0 2px rgba(15, 23, 42, .5));
-}
-.arrow-interactive:active { opacity: .65; }
+.arrow-interactive { transition: opacity var(--dur-instant) var(--ease-standard); }
+.arrow-interactive:focus-visible { outline: none; filter: drop-shadow(0 0 2px rgba(15, 23, 42, 0.5)); }
+.arrow-interactive:active { opacity: 0.65; }
 
 /* Keep moving exit paths readable over stationary arrows. */
-.exit-arrow-path {
-  filter: drop-shadow(0 0 2px rgba(255, 255, 255, .95));
-}
+.exit-arrow-path { filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.95)); }
 
 /* A small container nudge complements the arrow collision shake. */
 @keyframes boardNudge {
@@ -121,46 +340,58 @@ button { touch-action: manipulation; }
   50% { transform: translate(2px, -1px); }
   75% { transform: translate(-1px, 1px); }
 }
-.board-shake { animation: boardNudge .3s ease-in-out; }
+.board-shake { animation: boardNudge var(--dur-base) var(--ease-standard); }
 
 /* Deterministic tiny particles pop at the arrow head on exit or erase. */
 .arrow-sparkles { pointer-events: none; }
 .arrow-sparkle {
   transform-box: fill-box;
   transform-origin: center;
-  animation: sparklePop .55s ease-out both;
-  filter: drop-shadow(0 0 3px rgba(255, 255, 255, .9));
+  animation: sparklePop var(--dur-sparkle) var(--ease-out) both;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.9));
 }
 @keyframes sparklePop {
-  0% { opacity: 0; transform: scale(.25); }
+  0% { opacity: 0; transform: scale(0.25); }
   35% { opacity: 1; }
   100% { opacity: 0; transform: scale(1.5); }
 }
 
-/* First-run coach mark and optional colorblind-friendly contrast treatment. */
+/* First-run coach mark. */
 .coach-ring {
   transform-box: fill-box;
   transform-origin: center;
-  animation: coachPulse 1.4s ease-in-out infinite;
+  animation: coachPulse var(--dur-loop) var(--ease-standard) infinite;
 }
 @keyframes coachPulse {
-  0%, 100% { opacity: .45; transform: scale(.96); }
+  0%, 100% { opacity: 0.45; transform: scale(0.96); }
   50% { opacity: 1; transform: scale(1.04); }
 }
 .high-contrast .dot-bg { background-color: #fff; background-image: none; }
-.high-contrast .arrow-interactive:focus-visible { filter: drop-shadow(0 0 3px rgba(0, 0, 0, .85)); }
+.high-contrast .arrow-interactive:focus-visible { filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.85)); }
+
+/* ==========================================================================
+   Reduced motion — replace motion with static, still-readable alternatives
+   rather than merely shortening durations.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .arrow-sparkles, .confetti-piece, .animate-heart-rise, .animate-blink,
+  .animate-breathe, .animate-ear { display: none; }
+  .animate-bob, .animate-happy, .animate-heart-lose, .animate-victory,
+  .animate-star-pop, .animate-pop, .animate-xpop, .animate-toast,
+  .animate-float-up, .animate-erase, .animate-cage-swing { animation: none; }
+  /* Hint keeps a static, high-contrast dashed ring so it stays discoverable. */
+  .animate-hint { animation: none; filter: drop-shadow(0 0 3px rgba(21, 128, 61, 0.9)); }
+  .coach-ring { animation: none; opacity: 1; }
+  /* Collision keeps a static marker instead of a shake. */
+  .animate-shake, .board-shake { animation: none; }
+}
 
 @media (pointer: coarse), (max-width: 640px) {
   button { min-width: 44px; min-height: 44px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
-    scroll-behavior: auto !important;
-  }
-  .arrow-sparkles { display: none; }
-  .coach-ring { animation: none; }
 }

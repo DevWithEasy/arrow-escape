@@ -13,6 +13,8 @@ export default function App() {
       label={gameProps.levelCfg.label}
       showSpinner={gameProps.showGenerationSpinner}
       onCancel={gameProps.goToMenu}
+      chapter={gameProps.chapter}
+      locale={gameProps.locale}
     />;
   }
   return <GameScreen game={gameProps} />;

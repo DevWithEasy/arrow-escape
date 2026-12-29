@@ -6,6 +6,14 @@ const base = process.env.VITE_BASE || '/'
 
 export default defineConfig({
   base,
+  // React must be a singleton. If two copies end up in one page the renderer
+  // comes from one and the hooks read the dispatcher of the other, which is
+  // null - the player sees "Cannot read properties of null (reading 'useRef')"
+  // and nothing in the console explains why. Deduping makes that impossible
+  // even when a transitive dependency asks for its own copy.
+  resolve: {
+    dedupe: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
+  },
   plugins: [
     react(),
     VitePWA({
@@ -20,8 +28,9 @@ export default defineConfig({
         start_url: base,
         scope: base,
         display: 'standalone',
+        // Keep in sync with src/styles/tokens.css (--surface-canvas / --accent).
         background_color: '#f8fafc',
-        theme_color: '#2563eb',
+        theme_color: '#4338ca',
         categories: ['games', 'puzzle'],
         icons: [
           { src: `${base}icons/icon-192.png`, sizes: '192x192', type: 'image/png' },
@@ -33,11 +42,24 @@ export default defineConfig({
       workbox: {
         navigateFallback: 'index.html',
         globPatterns: ['**/*.{js,css,html,json,png,svg,webmanifest}'],
+        // Social preview assets are for crawlers, not players. Precaching a
+        // 220 kB Open Graph image would more than double the offline payload.
+        globIgnores: ['social/**'],
         cleanupOutdatedCaches: true,
       },
       devOptions: { enabled: false },
     }),
   ],
-  server: { host: '0.0.0.0', port: 5173, allowedHosts: true },
+  server: {
+    host: '0.0.0.0',
+    port: 5173,
+    allowedHosts: true,
+    // Vite already sends `no-cache`, but an intermediate cache that ignores it
+    // can serve one stale module next to a fresh one. Because every source file
+    // is its own request in development, that splits the React module graph in
+    // two and the player sees "Cannot read properties of null (reading
+    // 'useState')". `no-store` makes a mixed graph impossible.
+    headers: { 'Cache-Control': 'no-store' },
+  },
   preview: { host: '0.0.0.0', port: 4173, allowedHosts: true },
 })

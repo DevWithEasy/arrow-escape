@@ -5,6 +5,7 @@ export const GENERATOR_WORKER_MIN_SIZE = 22;
 let worker = null;
 let workerBroken = false;
 let nextRequestId = 1;
+let activeRequestId = null;
 const pending = new Map();
 
 export function shouldUseGeneratorWorker(config) {
@@ -23,6 +24,7 @@ function handleWorkerError(failedWorker, event) {
   const error = new Error(event?.message || 'The level generator worker stopped unexpectedly.');
   if (worker === failedWorker) {
     worker = null;
+    activeRequestId = null;
     workerBroken = true;
   }
   failedWorker.terminate();
@@ -41,6 +43,7 @@ function getWorker() {
       const request = pending.get(id);
       if (!request) return;
       pending.delete(id);
+      if (activeRequestId === id) activeRequestId = null;
       if (ok) request.resolve(level);
       else request.reject(new Error(error || 'The level generator worker returned an error.'));
     };
@@ -80,12 +83,25 @@ export function requestLevelInWorker(config) {
     if (!pending.has(id)) return;
     pending.delete(id);
     request.resolve(null);
+    // Cancelling the running computation must actually stop the Worker;
+    // otherwise rapid restarts leave old levels consuming the single queue.
+    if (activeRequestId === id) {
+      instance.terminate();
+      if (worker === instance) worker = null;
+      activeRequestId = null;
+      for (const [remainingId, remaining] of pending) {
+        pending.delete(remainingId);
+        remaining.resolve(null);
+      }
+    }
   };
 
   try {
+    activeRequestId = id;
     instance.postMessage({ id, config });
   } catch (error) {
     pending.delete(id);
+    activeRequestId = null;
     request.reject(error);
   }
 
@@ -98,5 +114,6 @@ export function disposeLevelGenerator() {
   pending.clear();
   worker?.terminate();
   worker = null;
+  activeRequestId = null;
   workerBroken = false;
 }

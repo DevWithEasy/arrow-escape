@@ -12,24 +12,104 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+
       - name: Install dependencies
         run: npm ci
-      - name: Verify campaign and endless levels
-        run: node scripts/verify-levels.mjs
+
+      - name: Verify campaign, endless and tutorial levels
+        run: node scripts/verify-levels.mjs && node scripts/verify-tutorial.mjs
+
+      - name: Verify accessibility
+        run: node scripts/verify-a11y.mjs
+
+      - name: Verify performance budgets
+        run: node scripts/verify-performance.mjs
+
+      - name: Verify design tokens, contrast and audio
+        run: node scripts/verify-design.mjs && node scripts/verify-contrast.mjs && node scripts/verify-audio.mjs
+
       - name: Verify Web Worker generation and client fallback
         run: npm run test:worker
-      - name: Verify economy and save rules
-        run: node scripts/verify-economy.mjs && node scripts/verify-save.mjs
+
+      - name: Verify economy, progression and save rules
+        run: node scripts/verify-economy.mjs && node scripts/verify-progression.mjs && node scripts/verify-save.mjs
+
+      - name: Verify daily, achievements, sharing and localization
+        run: node scripts/verify-daily.mjs && node scripts/verify-achievements.mjs && node scripts/verify-share.mjs && node scripts/verify-i18n.mjs
+
+      - name: Verify consent, analytics, crash reporting and cloud save
+        run: node scripts/verify-privacy.mjs && node scripts/verify-cloud.mjs
+
+      - name: Verify generated legal pages
+        run: node scripts/verify-legal-pages.mjs
+
+      - name: Lint source, tests and build configuration
+        run: node scripts/verify-lint.mjs
+
+      - name: Verify release candidate
+        run: node scripts/verify-release.mjs
+
       - name: Verify SSR rendering
         run: node scripts/verify-ssr.mjs
+
       - name: Verify DOM interactions
         run: node scripts/verify-interactions.mjs
+
       - name: Build production app
         run: npm run build
+
       - name: Verify PWA output
         run: node scripts/verify-pwa.mjs
+
+      - name: Boot the production bundle
+        run: node scripts/verify-bundle.mjs
+
+      - name: Verify GitHub Pages subpath deployment
+        run: node scripts/verify-deployment.mjs
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: verify
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser suite
+        run: npx playwright test --project=mobile-chromium --project=desktop-chromium
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: test-results/screenshots
+          if-no-files-found: ignore
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 14
+          if-no-files-found: ignore

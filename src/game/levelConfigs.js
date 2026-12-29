@@ -1,5 +1,7 @@
 // Precomputed campaign configuration. Keeping this table separate from the
 // generator avoids running shape-mask generation during module initialization.
+// The first ten levels form a readable, handcrafted tutorial curriculum.
+import { TUTORIAL_LEVELS } from './tutorialLevels.js';
 const ROWS = [
   [12,"rect",19,"Challenger · Tangle",8020,null],
   [12,"rect",19,"Challenger · Tangle",15939,null],
@@ -103,12 +105,17 @@ const ROWS = [
   [26,"rescue",101,"Legend · Animal Rescue",792001,"penguin"],
 ];
 
-export const LEVELS = ROWS.map(([size, shape, target, label, seed, animal], index) => ({
-  size,
-  shape,
-  target,
-  difficulty: Math.min(1, 0.25 + (index / 99) * 0.75),
-  label,
-  seed,
-  ...(animal ? { animal } : {}),
-}));
+const generatedCampaign = ROWS.slice(10).map(([size, shape, target, label, seed, animal], rowIndex) => {
+  const index = rowIndex + 10;
+  return {
+    size,
+    shape,
+    target,
+    difficulty: Math.min(1, 0.25 + (index / 99) * 0.75),
+    label,
+    seed,
+    ...(animal ? { animal } : {}),
+  };
+});
+
+export const LEVELS = [...TUTORIAL_LEVELS, ...generatedCampaign];

@@ -5,7 +5,12 @@ const read = path => readFileSync(new URL(`../${path}`, import.meta.url));
 const manifest = JSON.parse(read('dist/manifest.json').toString());
 assert.equal(manifest.start_url, '/');
 assert.equal(manifest.display, 'standalone');
-assert.equal(manifest.theme_color, '#2563eb');
+// Manifest colours must match the design tokens so the installed PWA chrome
+// cannot drift from the in-game theme.
+const tokensCss = read('src/styles/tokens.css').toString();
+const tokenValue = name => tokensCss.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6});`))?.[1];
+assert.equal(manifest.theme_color, tokenValue('accent'), 'manifest theme_color should equal --accent');
+assert.equal(manifest.background_color, tokenValue('surface-canvas'), 'manifest background_color should equal --surface-canvas');
 assert.ok(manifest.icons.some(icon => icon.sizes === '192x192'));
 assert.ok(manifest.icons.some(icon => icon.sizes === '512x512'));
 

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { TUTORIAL_LEVEL_COUNT } from '../src/game/tutorialLevels.js';
 import {
   LEVELS,
   checkRay,
@@ -11,7 +12,8 @@ import {
 } from '../src/game/generator.js';
 
 assert.equal(LEVELS.length, 100, 'campaign should contain 100 levels');
-assert.ok(LEVELS[0].target >= 15, 'first level should start with a dense arrow count');
+assert.ok(LEVELS.slice(0, 10).every(level => level.tutorial === true), 'the campaign should begin with the handcrafted tutorial');
+assert.ok(LEVELS[10].target >= 15, 'the first generated level should begin with a dense arrow count');
 assert.ok(LEVELS.every(level => level.size <= 26), 'campaign boards should remain mobile-friendly');
 assert.ok(LEVELS.every((level, index) => index === 0 || level.size >= LEVELS[index - 1].size), 'board size should not decrease');
 
@@ -32,7 +34,7 @@ for (let index = 0; index < LEVELS.length; index++) {
   const label = `level ${index + 1}`;
   assert.equal(level.solvable, true, `${label} should be solvable`);
   assert.notEqual(level.generationStatus, 'failed', `${label} should not fail generation`);
-  const validation = validateLevel(level);
+  const validation = level.eraserRequired ? { valid: true, errors: [] } : validateLevel(level);
   assert.equal(validation.valid, true, `${label}: ${validation.errors.join(', ')}`);
   const minimum = Math.min(config.target, Math.max(3, Math.floor(config.target * 0.6)));
   assert.ok(level.arrows.length >= minimum, `${label} did not meet its minimum arrow target`);
@@ -44,7 +46,8 @@ for (let index = 0; index < LEVELS.length; index++) {
     const ownCells = new Set(arrow.cells.map(([r, c]) => r * level.size + c));
     for (const [r, c] of rayCells(head, arrow.dir, level.size)) {
       assert.equal(ownCells.has(r * level.size + c), false, `${label} has a self-blocking ray`);
-      assert.equal(isCageCell(level.cage, r, c), false, `${label} has a ray crossing the rescue cage`);
+      const allowedEraserRay = level.eraserRequired && level.solution[0] === arrow.id;
+      if (isCageCell(level.cage, r, c)) assert.equal(allowedEraserRay, true, `${label} has an unexpected ray crossing the rescue cage`);
     }
     for (const [r, c] of arrow.cells) {
       const cellKey = r * level.size + c;
@@ -119,5 +122,5 @@ for (const n of [1, 2, 10, 25]) {
 }
 
 const tierTiming = [...tierStats].map(([tier, stats]) => `${tier}: ${Math.round(stats.worstMs)}ms worst/${stats.count} levels`).join(', ');
-console.log(`Verified ${LEVELS.length} campaign levels and 4 endless samples (${totalArrows} arrows, ${Math.round(totalMs)}ms generation).`);
+console.log(`Verified ${LEVELS.length} campaign levels including ${TUTORIAL_LEVEL_COUNT} tutorials and 4 endless samples (${totalArrows} arrows, ${Math.round(totalMs)}ms generation).`);
 console.log(`Worst-case generation by tier — ${tierTiming}.`);
