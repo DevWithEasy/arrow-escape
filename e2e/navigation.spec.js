@@ -28,9 +28,9 @@ test.describe('navigation, pause and persistence', () => {
     await page.getByRole('button', { name: 'Resume' }).click();
   });
 
-  test('dismissing the tutorial coach survives a reload', async ({ page }) => {
+  test('dismissing the tutorial coach is saved without touching campaign progress', async ({ page }) => {
     await boot(page);
-    await page.getByRole('button', { name: /Play — Level 1/ }).click();
+    await page.getByRole('button', { name: 'Replay tutorial' }).click();
     const coach = page.locator('[data-coach]');
     await expect(coach).toBeVisible();
     await coach.getByRole('button', { name: 'Got it' }).click();
@@ -38,12 +38,8 @@ test.describe('navigation, pause and persistence', () => {
 
     const save = await readSave(page);
     expect(save.tutorial.dismissedStep).toBe(0);
-
-    await page.reload();
-    await page.waitForSelector('button');
-    await page.getByRole('button', { name: /Play — Level 1/ }).click();
-    await page.waitForSelector('[data-board]');
-    await expect(page.locator('[data-coach]')).toHaveCount(0);
+    expect(save.unlocked).toBe(0);
+    expect(save.stars).toEqual({});
   });
 
   test('settings persist across a reload', async ({ page }) => {
@@ -61,11 +57,11 @@ test.describe('navigation, pause and persistence', () => {
     await expect(page.getByRole('slider', { name: 'Music volume' })).toHaveValue('10');
   });
 
-  test('Replay tutorial restores coaching from the menu', async ({ page }) => {
-    // UNLOCKED_SAVE marks the tutorial as completed, which suppresses the coach
-    // mark; seed a save that still owes the tutorial.
-    await startLevel(page, 0, { ...UNLOCKED_SAVE, tutorial: { completed: false, dismissedStep: null } });
-    await page.locator('[data-coach]').getByRole('button', { name: 'Got it' }).click();
+  test('campaign levels stay coach-free while Replay tutorial restores coaching', async ({ page }) => {
+    await boot(page, UNLOCKED_SAVE);
+    await page.getByRole('button', { name: /Play — Level 1/ }).click();
+    await page.waitForSelector('[data-board]');
+    await expect(page.locator('[data-coach]')).toHaveCount(0);
     await page.keyboard.press('Escape');
     // Escape returns straight to the menu; the menu is the destination, not a
     // button to press on the way there.

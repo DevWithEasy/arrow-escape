@@ -108,7 +108,7 @@ for (let index = 0; index < LEVELS.length; index++) {
   const free = findFreeArrows(level.arrows, level.size, { cage: level.cage });
   assert.ok(free.length >= 1, `level ${index + 1} must open with a free arrow`);
 }
-assert.equal(totalArrows, 3284, `the campaign arrow count changed unexpectedly: ${totalArrows}`);
+assert.equal(totalArrows, 3373, `the campaign arrow count changed unexpectedly: ${totalArrows}`);
 assert.ok(worstMs < 200, `worst level generation ${worstMs.toFixed(0)}ms exceeds the 200ms budget`);
 assert.ok(totalMs < 3000, `full campaign generation ${totalMs.toFixed(0)}ms exceeds the 3s budget`);
 
@@ -146,8 +146,8 @@ for (let i = 0; i < TUTORIAL_LEVELS.length; i++) {
   assert.ok(level.solvable, `tutorial lesson ${i + 1} must be solvable`);
   assert.ok(TUTORIAL_LEVELS[i].objective, `tutorial lesson ${i + 1} must state an objective`);
 }
-// Lesson 1 must be clearable in a single tap: it is the first thing a player
-// ever does, and a multi-step tutorial opener is a churn risk.
+// The optional tutorial's first lesson must be clearable in a single tap so
+// replaying it starts with an immediate, readable win.
 const lessonOne = generateLevel(TUTORIAL_LEVELS[0]);
 assert.equal(lessonOne.arrows.length, 1, 'the first lesson is a single arrow');
 assert.equal(findFreeArrows(lessonOne.arrows, lessonOne.size, { cage: lessonOne.cage }).length, 1);

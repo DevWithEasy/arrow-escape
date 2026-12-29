@@ -8,7 +8,6 @@ import { DotGrid, RescueCage, SightLines } from './GameBoard.jsx';
 import { PowerButton } from './PowerButton.jsx';
 import { GameHud } from './GameHud.jsx';
 import { GameModals } from './Modals.jsx';
-import { TUTORIAL_LEVEL_COUNT } from '../game/tutorialLevels.js';
 import { LiveAnnouncer } from './LiveAnnouncer.jsx';
 import { normaliseLocale, t } from '../game/i18n.js';
 
@@ -19,9 +18,9 @@ export function GameScreen({ game }) {
     collision, hintId, eraserMode, showGuides, modal, confetti, revived, winReward,
     toast, floating, size, boardPx, boardRef, boardTransformRef, viewRef, fitScreen,
     zoomCenter, zoomPercent, isZoomedIn, onPointerDown, onPointerMove, onPointerUp,
-    selectArrow, restartLevel, goToMenu, toggleSetting, resetProgress, useHint,
+    selectArrow, restartLevel, goToMenu, toggleSetting, useHint,
     toggleEraser, useWand, toggleGuides, revive, nextLevel, pause, resume, canUndo, undoMove, dismissCoach,
-    setVolume, chapter, announcement, locale: localeProp,
+    chapter, announcement, locale: localeProp,
     shareToday, shareSummary, newlyUnlocked, powerupsUsed,
   } = game;
   const locale = normaliseLocale(localeProp ?? save.locale);
@@ -35,7 +34,7 @@ export function GameScreen({ game }) {
   const scoreKey = mode === 'levels' ? `level-${levelIndex}` : `endless-${endlessN}`;
   const bestScore = save.bestScores?.[scoreKey] || 0;
   const comboMultiplier = getComboMultiplier(combo);
-  const isTutorialLevel = mode === 'levels' && levelIndex < TUTORIAL_LEVEL_COUNT && levelCfg.tutorial === true;
+  const isTutorialLevel = mode === 'tutorial' && levelCfg.tutorial === true;
   const tutorialDismissed = save.tutorial?.completed === true || save.tutorial?.dismissedStep === levelIndex;
   const showCoach = screen === 'game' && !isGenerating && isTutorialLevel && !tutorialDismissed && !modal && arrows.length > 0;
   const coachArrow = showCoach ? findFreeArrows(arrows, size, { cage })[0] || null : null;
@@ -50,7 +49,7 @@ export function GameScreen({ game }) {
 
 
   return (
-    <div className={`h-[100dvh] flex flex-col overflow-hidden bg-surface-canvas select-none ${chapter.theme} ${save.highContrast ? 'high-contrast' : ''}`}>
+    <div className={`game-shell h-[100dvh] flex flex-col overflow-hidden select-none p-2 gap-2 ${chapter.theme} ${save.highContrast ? 'high-contrast' : ''}`}>
       <GameHud
         mode={mode}
         endlessN={endlessN}
@@ -75,7 +74,7 @@ export function GameScreen({ game }) {
       />
 
       {/* Board */}
-      <div ref={boardRef} data-board className={`board-surface relative flex-1 overflow-hidden dot-bg touch-none ${eraserMode ? 'cursor-crosshair' : ''} ${shakeId != null ? 'board-shake' : ''}`}
+      <div ref={boardRef} data-board className={`board-surface game-board relative flex-1 overflow-hidden dot-bg touch-none ${eraserMode ? 'cursor-crosshair' : ''} ${shakeId != null ? 'board-shake' : ''}`}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
         <div ref={boardTransformRef} className="board-transform absolute left-0 top-0" style={{ width: boardPx, height: boardPx, transform: `translate3d(${viewRef.current.tx}px, ${viewRef.current.ty}px, 0) scale(${viewRef.current.scale})`, transformOrigin: '0 0' }}>
           <svg data-board-svg width={boardPx} height={boardPx} viewBox={`0 0 ${boardPx} ${boardPx}`} className="block overflow-visible">
@@ -138,17 +137,17 @@ export function GameScreen({ game }) {
             key={combo}
             aria-live="polite"
             data-feedback="combo"
-            className="animate-combo-flash absolute left-2 top-2 z-raised rounded-2xl bg-ink-strongT px-3 py-2 text-xs font-black text-ink-inverse shadow-lg"
+            className="game-combo animate-combo-flash absolute left-2.5 top-2.5 z-raised"
           >
             {t(locale, 'hud.combo', { multiplier: comboMultiplier, combo })}
           </div>
         )}
 
         {coachArrow && (
-          <div role="status" data-coach className="pointer-events-none absolute left-1/2 bottom-3 z-raised -translate-x-1/2 max-w-[90%] rounded-2xl bg-warning-soft border border-warning px-3 py-2 text-center text-xs font-black text-warning-ink shadow-lg">
-            <span className="block">{levelCfg.objective}</span>
-            <span className="block mt-0.5">{levelCfg.coach || t(locale, 'coach.default')}</span>
-            <button type="button" onClick={dismissCoach} onPointerDown={event => event.stopPropagation()} className="pointer-events-auto mt-1 rounded-lg bg-surface-raised px-2 py-1 text-2xs font-extrabold text-warning-ink">{t(locale, 'coach.gotIt')}</button>
+          <div role="status" data-coach className="game-coach pointer-events-none absolute left-1/2 bottom-3 z-raised -translate-x-1/2">
+            <span className="game-coach-line">{levelCfg.objective}</span>
+            <span className="game-coach-line">{levelCfg.coach || t(locale, 'coach.default')}</span>
+            <button type="button" onClick={dismissCoach} onPointerDown={event => event.stopPropagation()} className="game-coach-btn pointer-events-auto">{t(locale, 'coach.gotIt')}</button>
           </div>
         )}
 
@@ -164,14 +163,14 @@ export function GameScreen({ game }) {
 
         {/* Toast */}
         {toast && (
-          <div key={toast.id} role="status" aria-live="polite" className="animate-toast absolute left-1/2 bottom-3 z-toast rounded-2xl bg-ink-strong px-4 py-2.5 text-sm font-extrabold text-ink-inverse shadow-xl whitespace-nowrap">
+          <div key={toast.id} role="status" aria-live="polite" className="game-toast animate-toast absolute left-1/2 bottom-3 z-toast">
             {toast.text}
           </div>
         )}
       </div>
 
       {/* Power-up toolbar */}
-      <footer className="shrink-0 bg-surface-raised border-t border-line-subtle px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] z-sticky">
+      <footer className="game-power-dock shrink-0 z-sticky">
         <div className="grid grid-cols-4 gap-2 max-w-md mx-auto">
           <PowerButton locale={locale} label={t(locale, 'power.hint')} icon="bulb" count={save.powerups.hint} onClick={useHint} />
           <PowerButton locale={locale} label={t(locale, 'power.eraser')} icon="eraser" count={save.powerups.eraser} onClick={toggleEraser} active={eraserMode} />
@@ -196,13 +195,6 @@ export function GameScreen({ game }) {
         endlessN={endlessN}
         levelIndex={levelIndex}
         save={save}
-        onToggleSound={() => toggleSetting('sound')}
-        onToggleHaptics={() => toggleSetting('haptics')}
-        onToggleMonochrome={() => toggleSetting('monochrome')}
-        onToggleHighContrast={() => toggleSetting('highContrast')}
-        onToggleRelaxed={() => toggleSetting('relaxed')}
-        onSetVolume={setVolume}
-        onReset={resetProgress}
         locale={locale}
         onShare={shareToday}
         shareSummary={shareSummary}

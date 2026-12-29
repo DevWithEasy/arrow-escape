@@ -1,6 +1,6 @@
 export const SAVE_KEY = 'arrow-escape-save-v1';
 
-/** A save that skips the forced tutorial and unlocks the whole campaign. */
+/** A save that marks the optional tutorial complete and unlocks the whole campaign. */
 export const UNLOCKED_SAVE = {
   version: 7,
   unlocked: 99,

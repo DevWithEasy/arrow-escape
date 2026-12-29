@@ -1,10 +1,10 @@
 import React from 'react';
 import { LEVELS } from '../game/levelConfigs.js';
+import { TUTORIAL_LEVEL_COUNT } from '../game/tutorialLevels.js';
 import { normaliseLocale, t } from '../game/i18n.js';
 import { getAchievement } from '../game/achievements.js';
 import { Confetti } from './Confetti.jsx';
 import { HeartIcon, Icon } from './Icons.jsx';
-import { SettingsPanel } from './SettingsPanel.jsx';
 import { ModalDialog } from './ModalDialog.jsx';
 
 function Stars({ count, max = 3, locale = 'en' }) {
@@ -27,8 +27,7 @@ function Stars({ count, max = 3, locale = 'en' }) {
 export function GameModals({
   confetti, modal, revived, animal, hearts, score, moves, bestScore, winReward,
   mode, endlessN, levelIndex, onResume, onRestart, onMenu, onRevive, onNextLevel,
-  save = {}, onToggleSound, onToggleHaptics, onToggleMonochrome,
-  onToggleHighContrast, onToggleRelaxed, onSetVolume, onReset,
+  save = {},
   locale: localeProp, onShare, shareState = 'idle', shareSummary = null,
   newlyUnlocked = [], powerupsUsed = 0,
 }) {
@@ -37,7 +36,7 @@ export function GameModals({
     <>
       {confetti && <Confetti />}
       {modal === 'pause' && (
-        <ModalDialog labelledBy="pause-title" className="max-w-sm max-h-[90dvh] overflow-y-auto text-center">
+        <ModalDialog labelledBy="pause-title" className="max-w-xs max-h-[90dvh] overflow-y-auto text-center">
           <h2 id="pause-title" className="text-2xl font-black text-ink-strong">{t(locale, 'modal.paused')}</h2>
           <p className="text-ink-muted font-semibold mt-1 mb-5">{t(locale, 'modal.takeBreath')}</p>
           <div className="flex flex-col gap-2">
@@ -45,17 +44,6 @@ export function GameModals({
             <button onClick={onRestart} className="ui-btn ui-btn-secondary w-full !min-h-11 rounded-xl">{t(locale, 'modal.restartLevel')}</button>
             <button onClick={onMenu} className="ui-btn ui-btn-secondary w-full !min-h-11 rounded-xl">{t(locale, 'modal.menu')}</button>
           </div>
-          <SettingsPanel
-            save={save}
-            locale={locale}
-            onToggleSound={onToggleSound}
-            onToggleHaptics={onToggleHaptics}
-            onToggleMonochrome={onToggleMonochrome}
-            onToggleHighContrast={onToggleHighContrast}
-            onToggleRelaxed={onToggleRelaxed}
-            onSetVolume={onSetVolume}
-            onReset={onReset}
-          />
         </ModalDialog>
       )}
       {modal === 'hearts' && (
@@ -131,14 +119,20 @@ export function GameModals({
           )}
 
           <div className="flex flex-col gap-2 mt-5">
-            <button onClick={onNextLevel} className="ui-btn ui-btn-accent w-full !min-h-11 rounded-xl shadow-md">
-              {mode === 'endless'
-                ? t(locale, 'modal.nextEndless', { round: endlessN + 1 })
-                : levelIndex < LEVELS.length - 1
-                  ? t(locale, 'modal.nextLevel', { level: levelIndex + 2 })
-                  : t(locale, 'modal.finish')}
-              <Icon name="arrowRight" className="w-5 h-5" />
-            </button>
+            {mode !== 'daily' && (
+              <button onClick={onNextLevel} className="ui-btn ui-btn-accent w-full !min-h-11 rounded-xl shadow-md">
+                {mode === 'endless'
+                  ? t(locale, 'modal.nextEndless', { round: endlessN + 1 })
+                  : mode === 'tutorial'
+                    ? levelIndex < TUTORIAL_LEVEL_COUNT - 1
+                      ? t(locale, 'modal.nextLesson')
+                      : t(locale, 'modal.finish')
+                    : levelIndex < LEVELS.length - 1
+                      ? t(locale, 'modal.nextLevel', { level: levelIndex + 2 })
+                      : t(locale, 'modal.finish')}
+                <Icon name="arrowRight" className="w-5 h-5" />
+              </button>
+            )}
             {onShare && (
               <button
                 type="button"

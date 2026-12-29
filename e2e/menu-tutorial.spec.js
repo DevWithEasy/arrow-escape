@@ -32,8 +32,17 @@ test.describe('menu and tutorial', () => {
     await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
   });
 
-  test('starting the tutorial shows objective coaching that can be dismissed', async ({ page }) => {
+  test('campaign Level 1 opens as a 10-15 arrow puzzle without the tutorial coach', async ({ page }) => {
     await page.getByRole('button', { name: /Play — Level 1/ }).click();
+    await page.waitForSelector('g[aria-label^="Arrow pointing"]');
+    const count = await arrows(page).count();
+    expect(count).toBeGreaterThanOrEqual(10);
+    expect(count).toBeLessThanOrEqual(15);
+    await expect(page.locator('[data-coach]')).toHaveCount(0);
+  });
+
+  test('starting the optional tutorial shows objective coaching that can be dismissed', async ({ page }) => {
+    await page.getByRole('button', { name: 'Replay tutorial' }).click();
     const coach = page.locator('[data-coach]');
     await expect(coach).toBeVisible();
     await expect(coach).toContainText('Exit one free arrow');
@@ -43,8 +52,8 @@ test.describe('menu and tutorial', () => {
     await expect(coach).toHaveCount(0);
   });
 
-  test('the first tutorial board has exactly one free arrow and clears in one tap', async ({ page }) => {
-    await page.getByRole('button', { name: /Play — Level 1/ }).click();
+  test('the first tutorial lesson has exactly one free arrow and clears in one tap', async ({ page }) => {
+    await page.getByRole('button', { name: 'Replay tutorial' }).click();
     await page.waitForSelector('g[aria-label^="Arrow pointing"]');
     await expect(arrows(page)).toHaveCount(1);
     await arrows(page).first().click({ force: true });

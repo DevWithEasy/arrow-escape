@@ -11,7 +11,7 @@ export const DotGrid = React.memo(function DotGrid({ cells }) {
     const y = (r + 0.5) * CELL;
     return `M ${x - 1.6} ${y} a 1.6 1.6 0 1 0 3.2 0 a 1.6 1.6 0 1 0 -3.2 0`;
   }).join(' '), [cells]);
-  return <path d={d} fill="#e2e8f0" aria-hidden="true" pointerEvents="none" />;
+  return <path className="board-cell-dot" d={d} aria-hidden="true" pointerEvents="none" />;
 });
 
 export const SightLines = React.memo(function SightLines({ arrows, size, enabled, getColor }) {

@@ -253,7 +253,7 @@
 - [x] Board size, arrow count, path complexity, free-arrow count, cage এবং decision depth-এর rubric লেখা
 - [x] Difficulty-কে শুধু board size দিয়ে মাপা বন্ধ করার plan রাখা
 - [x] প্রতিটি tier-এর learning/new mechanic target নির্ধারণ করা
-- [x] Quantitative baseline আর tier targets `CAMPAIGN_DIFFICULTY.md`-এ লেখা
+- [x] Quantitative baseline আর tier targets difficulty rubric-এ লেখা
 - [x] `npm run test:levels` দিয়ে campaign-wide baseline verification রাখা
 
 ## 3.2 Campaign structure পরিষ্কার করা
@@ -265,7 +265,7 @@
 
 ## 3.3 Difficulty playtest ও adjustment
 
-- [x] Quantitative baseline audit তৈরি (`CAMPAIGN_DIFFICULTY_AUDIT.md`)
+- [x] Quantitative baseline audit তৈরি
 - [ ] প্রতিটি tier থেকে representative levels playtest করা
 - [ ] গুরুত্বপূর্ণ observations record করা:
   - [ ] খুব সহজ level

@@ -6,7 +6,7 @@ export const CHAPTERS = Object.freeze([
   Object.freeze({
     id: 'tutorial', name: 'First Escape', from: 1, to: 10,
     theme: 'chapter-tutorial', accent: '#0f766e',
-    purpose: 'Learn the core loop, hearts, power-ups, rescue cage and combo.',
+    purpose: 'Open with dense 10–15 arrow boards and build scanning, order and rescue skills.',
   }),
   Object.freeze({
     id: 'meadow', name: 'Meadow', from: 11, to: 30,
@@ -49,5 +49,5 @@ export function chapterThemeClass(levelIndex) {
 /** Human-readable chapter label for HUD / selector headers. */
 export function chapterLabel(levelIndex) {
   const ch = getChapter(levelIndex);
-  return ch.id === 'tutorial' ? `Tutorial · ${ch.name}` : `Chapter ${CHAPTERS.indexOf(ch) - 1} · ${ch.name}`;
+  return ch.id === 'tutorial' ? `Starter · ${ch.name}` : `Chapter ${CHAPTERS.indexOf(ch) - 1} · ${ch.name}`;
 }

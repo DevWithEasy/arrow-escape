@@ -21,7 +21,7 @@ test.describe('offline and service worker', () => {
     await page.evaluate(async () => { await navigator.serviceWorker.ready; });
     await context.setOffline(true);
 
-    await page.getByRole('button', { name: /Play — Level 1/ }).click();
+    await page.getByRole('button', { name: 'Replay tutorial' }).click();
     await page.waitForSelector('g[aria-label^="Arrow pointing"]', { timeout: 30_000 });
     await expect(arrows(page)).toHaveCount(1);
     await arrows(page).first().click({ force: true });

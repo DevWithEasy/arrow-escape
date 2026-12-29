@@ -57,8 +57,9 @@ try {
   const generator = await server.ssrLoadModule('/src/game/generator.js');
   const level = generator.generateLevel(generator.LEVELS[0]);
   assert.ok(level.solvable);
+  assert.ok(level.arrows.length >= 10 && level.arrows.length <= 15, `campaign Level 1 should open with 10-15 arrows, got ${level.arrows.length}`);
   const freeArrow = generator.findFreeArrows(level.arrows, level.size, { cage: level.cage })[0];
-  assert.ok(freeArrow, 'the tutorial must have a guaranteed-free arrow');
+  assert.ok(freeArrow, 'Level 1 must have a guaranteed-free arrow');
   const freeIndex = level.arrows.findIndex(arrow => arrow.id === freeArrow.id);
 
   const flush = async callback => {
@@ -170,9 +171,8 @@ try {
   await click(play);
   assert.match(text(), /Level 1/);
   assert.equal(arrows().length, level.arrows.length);
-  assert.match(text(), /Exit one free arrow/);
-  await click([...document.querySelectorAll('button')].find(element => element.textContent === 'Got it'));
-  assert.doesNotMatch(text(), /Exit one free arrow/, 'Got it should dismiss the tutorial coach');
+  assert.ok(arrows().length >= 10, 'campaign Level 1 should be a dense puzzle, not a one-arrow tutorial');
+  assert.doesNotMatch(text(), /Exit one free arrow/, 'campaign Level 1 should not show the tutorial coach');
 
   visibilityState = 'hidden';
   await flush(() => document.dispatchEvent(new window.Event('visibilitychange')));
@@ -187,7 +187,6 @@ try {
   keyboardArrow.focus();
   await flush(() => keyboardArrow.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })));
   assert.equal(arrows().length, level.arrows.length - 1, 'Enter should play a focused arrow');
-  assert.doesNotMatch(text(), /Exit one free arrow/);
   assert.match(text(), /1 moves/);
 
   await click(button('Undo last move'));
@@ -223,8 +222,21 @@ try {
   pauseButton.focus();
   await click(pauseButton);
   assert.match(text(), /Paused/);
-  assert.match(text(), /Settings/);
   const dialog = document.querySelector('[role="dialog"]');
+  assert.ok(dialog, 'pause dialog should be rendered');
+  // The pause sheet is only a pause sheet: no settings panel, sliders or switches.
+  assert.doesNotMatch(
+    dialog.textContent,
+    /Settings|Music volume|Sound effects volume|High contrast|Relaxed \/ Practice|Reset progress/,
+    'pause dialog must not embed the settings controls',
+  );
+  assert.equal(dialog.querySelectorAll('input[type="range"]').length, 0, 'pause dialog must not render volume sliders');
+  assert.equal(dialog.querySelectorAll('[role="switch"]').length, 0, 'pause dialog must not render settings switches');
+  assert.deepEqual(
+    [...dialog.querySelectorAll('button')].map(element => element.textContent),
+    ['Resume', 'Restart Level', 'Menu'],
+    'pause dialog should offer only Resume, Restart Level and Menu',
+  );
   const resumeButton = [...dialog.querySelectorAll('button')].find(element => element.textContent === 'Resume');
   const dialogLastButton = lastFocusable(dialog);
   assertFocused(resumeButton, 'pause dialog should focus Resume');
@@ -234,13 +246,17 @@ try {
   const guideBeforePausedShortcut = button('Guide').className;
   await key('g');
   assert.equal(button('Guide').className, guideBeforePausedShortcut, 'game shortcuts should not run behind a modal');
-  const relaxed = button('Relaxed / Practice');
-  await click(relaxed);
-  assert.equal(button('Relaxed / Practice').getAttribute('aria-checked'), 'true');
   await click([...document.querySelectorAll('button')].find(element => element.textContent === 'Resume'));
   assertFocused(pauseButton, 'resuming should restore focus to Pause');
 
-  await key('Escape');
+  // Relaxed/Practice is configured in the menu Settings dialog, never in-game.
+  await click(pauseButton);
+  await click([...document.querySelectorAll('button')].find(element => element.textContent === 'Menu'));
+  assert.match(text(), /Arrow Escape/);
+  await click(button('Settings'));
+  await click(button('Relaxed / Practice'));
+  assert.equal(button('Relaxed / Practice').getAttribute('aria-checked'), 'true');
+  await click([...document.querySelectorAll('button')].find(element => element.textContent === 'Close settings'));
   await click(button('Level 2'));
   const orderLevel = generator.generateLevel(generator.LEVELS[1]);
   const orderOccupied = generator.buildOccupied(orderLevel.arrows, orderLevel.size);
@@ -251,10 +267,11 @@ try {
   assert.match(text(), /Relaxed mode — no heart lost/);
 
   await click(button('Pause'));
+  await click([...document.querySelectorAll('button')].find(element => element.textContent === 'Menu'));
+  await click(button('Settings'));
   await click(button('Relaxed / Practice'));
   assert.equal(button('Relaxed / Practice').getAttribute('aria-checked'), 'false');
-  await click([...document.querySelectorAll('button')].find(element => element.textContent === 'Resume'));
-  await key('Escape');
+  await click([...document.querySelectorAll('button')].find(element => element.textContent === 'Close settings'));
   assert.match(text(), /Play — Level/);
   assert.doesNotMatch(text(), /Paused/);
 
@@ -282,7 +299,10 @@ try {
   const replayTutorial = [...document.querySelectorAll('button')].find(element => element.textContent === 'Replay tutorial');
   assert.ok(replayTutorial);
   await click(replayTutorial);
+  assert.match(text(), /Tutorial 1\/10/, 'the optional tutorial should be labelled as its own mode');
   assert.match(text(), /Exit one free arrow/, 'replaying the tutorial should restore contextual coaching');
+  await click([...document.querySelectorAll('button')].find(element => element.textContent === 'Got it'));
+  assert.doesNotMatch(text(), /Exit one free arrow/, 'Got it should dismiss the tutorial coach');
 
   // ------------------------------------------------------------------
   // Daily Challenge: the menu entry must start a board that survives a reload.

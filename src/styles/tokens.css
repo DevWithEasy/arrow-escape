@@ -93,8 +93,8 @@
      `system-ui` has no Bengali glyphs the text would otherwise fall back to a
      mismatched face with broken conjuncts and clipped ascenders. */
   --font-bengali: "Noto Sans Bengali", "Hind Siliguri", "Hind", "Nirmala UI", "Vrinda";
-  --font-ui: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, var(--font-bengali), Helvetica, Arial, sans-serif;
-  --font-display: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, var(--font-bengali), Helvetica, Arial, sans-serif;
+  --font-ui: "Geist Mono", ui-monospace, system-ui, -apple-system, "Segoe UI", Roboto, var(--font-bengali), Helvetica, Arial, monospace;
+  --font-display: "Geist Mono", ui-monospace, system-ui, -apple-system, "Segoe UI", Roboto, var(--font-bengali), Helvetica, Arial, monospace;
 
   /* ---- Spacing scale -------------------------------------------------- */
   --space-1: 0.25rem;

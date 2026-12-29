@@ -52,19 +52,10 @@ test.describe('Achievements', () => {
 
   test('clearing a level unlocks the first-clear achievement and persists it', async ({ page }) => {
     await boot(page, { ...UNLOCKED_SAVE, lastPlayed: 0 });
-    await page.getByRole('button', { name: /Play — Level 1/ }).click();
+    await page.getByRole('button', { name: 'Replay tutorial' }).click();
     await page.waitForSelector('[data-board]');
     await page.waitForSelector('g[aria-label^="Arrow pointing"]', { timeout: 30_000 });
-
-    // Peel every free arrow until the board is empty.
-    for (let guard = 0; guard < 400; guard++) {
-      const board = page.locator('[data-board]');
-      if ((await arrows(page).count()) === 0) break;
-      const candidate = arrows(page).first();
-      if ((await candidate.count()) === 0) break;
-      await candidate.click({ force: true });
-      await board.waitFor({ state: 'visible' });
-    }
+    await arrows(page).first().click({ force: true });
     await expect(page.getByRole('dialog')).toContainText(/Level Complete|Animal Rescued/);
     const save = await readSave(page);
     expect(save.achievements.unlocked).toContain('firstClear');
@@ -109,14 +100,10 @@ test.describe('Result sharing', () => {
   test('the share button produces a spoiler-free summary', async ({ page }) => {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await boot(page, { ...UNLOCKED_SAVE, lastPlayed: 0 });
-    await page.getByRole('button', { name: /Play — Level 1/ }).click();
+    await page.getByRole('button', { name: 'Replay tutorial' }).click();
     await page.waitForSelector('[data-board]');
     await page.waitForSelector('g[aria-label^="Arrow pointing"]', { timeout: 30_000 });
-
-    for (let guard = 0; guard < 400; guard++) {
-      if ((await arrows(page).count()) === 0) break;
-      await arrows(page).first().click({ force: true });
-    }
+    await arrows(page).first().click({ force: true });
     await expect(page.getByRole('dialog')).toContainText(/Level Complete|Animal Rescued/);
 
     const shareButton = page.getByRole('button', { name: 'Share result' });

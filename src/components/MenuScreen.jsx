@@ -8,27 +8,323 @@ import { LevelSelector } from './LevelSelector.jsx';
 import { SettingsPanel } from './SettingsPanel.jsx';
 import { ModalDialog } from './ModalDialog.jsx';
 
+/**
+ * App mark shown in the hero. The dark rounded tile and glow live on the
+ * wrapper class; the SVG only draws the two interlocking escape arrows.
+ */
 function BrandMark() {
   return (
-    <svg viewBox="0 0 88 88" className="w-16 h-16 mx-auto" fill="none" aria-hidden="true">
-      <rect x="2" y="2" width="84" height="84" rx="22" fill="var(--ink-strong)" />
+    <svg viewBox="0 0 64 64" className="w-full h-full" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="brandPurpleArrow" x1="10" y1="38" x2="46" y2="58" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#ddd6fe" />
+          <stop offset="1" stopColor="#8b5cf6" />
+        </linearGradient>
+      </defs>
       <path
-        d="M24 62 V38 Q24 30 32 30 H58"
-        stroke="var(--ink-inverse)"
+        d="M20 45V25a6 6 0 0 1 6-6h18"
+        stroke="#ffffff"
         strokeWidth="6"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <polygon points="69,30 55,21 55,39" fill="var(--ink-inverse)" />
+      <path d="M44 10.5 55 19l-11 8.5V10.5Z" fill="#ffffff" />
       <path
-        d="M64 44 V56 Q64 64 56 64 H38"
-        stroke="var(--chapter-accent, var(--accent))"
-        strokeWidth="5"
+        d="M43 34v8a6 6 0 0 1-6 6H23"
+        stroke="url(#brandPurpleArrow)"
+        strokeWidth="6"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <polygon points="29,64 41,57 41,71" fill="var(--chapter-accent, var(--accent))" />
+      <path d="M19 39 9 48l10 9V39Z" fill="url(#brandPurpleArrow)" />
     </svg>
+  );
+}
+
+/**
+ * Soft-3D isometric tile used as hero decoration. Each side gets its own
+ * gradient ids so the two SVGs never reference each other's paint servers.
+ */
+function IsoArrowTile({ side }) {
+  const suffix = side === 'left' ? 'L' : 'R';
+  return (
+    <svg viewBox="0 0 80 84" className="w-full h-full" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={`menuIsoTop${suffix}`} x1="18" y1="14" x2="64" y2="60" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#ffffff" />
+          <stop offset="1" stopColor="#e6dcff" />
+        </linearGradient>
+        <linearGradient id={`menuIsoBase${suffix}`} x1="16" y1="36" x2="62" y2="72" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#c4b5fd" />
+          <stop offset="1" stopColor="#8b5cf6" />
+        </linearGradient>
+        <linearGradient id={`menuIsoArrow${suffix}`} x1="24" y1="24" x2="52" y2="46" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#a78bfa" />
+          <stop offset="1" stopColor="#6d28d9" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="40" cy="70" rx="24" ry="6" fill="#7c3aed" opacity=".16" />
+      <g transform="translate(40 43) scale(1 .64) rotate(45)">
+        <rect
+          x="-25" y="-25" width="50" height="50" rx="12"
+          fill={`url(#menuIsoBase${suffix})`}
+          stroke="#ede9fe"
+          strokeWidth="1.2"
+        />
+      </g>
+      <g transform="translate(40 36) scale(1 .64) rotate(45)">
+        <rect
+          x="-25" y="-25" width="50" height="50" rx="12"
+          fill={`url(#menuIsoTop${suffix})`}
+          stroke="#ffffff"
+          strokeWidth="1.4"
+        />
+      </g>
+      {side === 'left' ? (
+        <>
+          <path d="M25 42 45 30" stroke={`url(#menuIsoArrow${suffix})`} strokeWidth="6.5" strokeLinecap="round" />
+          <path d="M54 24.5 38 27.5 47.5 38 54 24.5Z" fill={`url(#menuIsoArrow${suffix})`} />
+        </>
+      ) : (
+        <>
+          <path d="M38 43 43 27" stroke={`url(#menuIsoArrow${suffix})`} strokeWidth="6.5" strokeLinecap="round" />
+          <path d="M46.5 20.5 34 31.5 47 34.5 46.5 20.5Z" fill={`url(#menuIsoArrow${suffix})`} />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** Colourful gradient glyphs for the menu cards, power-up strip and tip. */
+function MenuGlyph({ name, className = 'w-6 h-6' }) {
+  if (name === 'calendar') {
+    return (
+      <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="menuGlyphCal" x1="4" y1="4" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#a78bfa" />
+            <stop offset="1" stopColor="#6d28d9" />
+          </linearGradient>
+        </defs>
+        <rect x="3.5" y="5" width="17" height="15.5" rx="4" fill="#f4f0ff" stroke="url(#menuGlyphCal)" strokeWidth="2" />
+        <path d="M3.5 10h17" stroke="url(#menuGlyphCal)" strokeWidth="2" />
+        <path d="M8 3v4M16 3v4" stroke="url(#menuGlyphCal)" strokeWidth="2" strokeLinecap="round" />
+        <path d="M8 14h2.8M8 17.2h6" stroke="#8b5cf6" strokeWidth="1.8" strokeLinecap="round" opacity=".65" />
+      </svg>
+    );
+  }
+  if (name === 'infinity') {
+    return (
+      <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="menuGlyphInfinity" x1="4" y1="12" x2="20" y2="12" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#8b5cf6" />
+            <stop offset="1" stopColor="#4f46e5" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M8.2 8.5C6.2 8.5 4.5 10.1 4.5 12s1.7 3.5 3.7 3.5c2.8 0 4.8-7 7.6-7 2 0 3.7 1.6 3.7 3.5s-1.7 3.5-3.7 3.5c-2.8 0-4.8-7-7.6-7Z"
+          stroke="url(#menuGlyphInfinity)"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  if (name === 'gift') {
+    return (
+      <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="menuGlyphGiftBox" x1="4" y1="10" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#fde047" />
+            <stop offset=".55" stopColor="#fbbf24" />
+            <stop offset="1" stopColor="#f59e0b" />
+          </linearGradient>
+          <linearGradient id="menuGlyphGiftRibbon" x1="8" y1="3" x2="16" y2="21" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#fb7185" />
+            <stop offset="1" stopColor="#dc2626" />
+          </linearGradient>
+        </defs>
+        <rect x="4" y="10" width="16" height="11" rx="2.6" fill="url(#menuGlyphGiftBox)" stroke="#d97706" strokeWidth=".8" />
+        <rect x="3" y="7" width="18" height="5" rx="2.2" fill="#fbbf24" stroke="#d97706" strokeWidth=".8" />
+        <path d="M12 7v14" stroke="url(#menuGlyphGiftRibbon)" strokeWidth="2.6" />
+        <path
+          d="M12 7C9.3 7 7.6 5.8 7.6 4.4 7.6 3.2 8.6 2.2 10 2.2c1.7 0 2 2.5 2 4.8Zm0 0c2.7 0 4.4-1.2 4.4-2.6 0-1.2-1-2.2-2.4-2.2-1.7 0-2 2.5-2 4.8Z"
+          fill="url(#menuGlyphGiftRibbon)"
+          stroke="#b91c1c"
+          strokeWidth=".6"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  if (name === 'cap') {
+    return (
+      <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="menuGlyphCap" x1="3" y1="5" x2="21" y2="18" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#a78bfa" />
+            <stop offset="1" stopColor="#6d28d9" />
+          </linearGradient>
+        </defs>
+        <path d="M2.6 9.4 12 4.8l9.4 4.6L12 14 2.6 9.4Z" fill="url(#menuGlyphCap)" stroke="#ede9fe" strokeWidth=".8" strokeLinejoin="round" />
+        <path
+          d="M6.5 12.1v4.1c0 1.3 2.5 2.3 5.5 2.3s5.5-1 5.5-2.3v-4.1"
+          stroke="url(#menuGlyphCap)"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+        />
+        <path d="M21.4 9.4v5.2" stroke="#7c3aed" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="21.4" cy="15.2" r="1.2" fill="#7c3aed" />
+      </svg>
+    );
+  }
+  if (name === 'bulb') {
+    return (
+      <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="menuGlyphBulb" x1="12" y1="3" x2="12" y2="18" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#fbbf24" />
+            <stop offset="1" stopColor="#f97316" />
+          </linearGradient>
+          <linearGradient id="menuGlyphBulbFill" x1="8" y1="4" x2="16" y2="17" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#fef08a" />
+            <stop offset="1" stopColor="#fdba74" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M12 2.8a6.3 6.3 0 0 0-4 11.2c.7.6 1.1 1.3 1.3 2.1h5.4c.2-.8.6-1.5 1.3-2.1a6.3 6.3 0 0 0-4-11.2Z"
+          fill="url(#menuGlyphBulbFill)"
+          stroke="url(#menuGlyphBulb)"
+          strokeWidth="1.9"
+          strokeLinejoin="round"
+        />
+        <path d="M9.5 19.2h5M10.3 21.4h3.4" stroke="#ea580c" strokeWidth="1.9" strokeLinecap="round" />
+        <path d="M12 7.2a3.3 3.3 0 0 0-2.1 5.8" stroke="#fff7ed" strokeWidth="1.5" strokeLinecap="round" opacity=".9" />
+      </svg>
+    );
+  }
+  if (name === 'eraser') {
+    return (
+      <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="menuGlyphEraser" x1="4" y1="5" x2="20" y2="19" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#a78bfa" />
+            <stop offset="1" stopColor="#6d28d9" />
+          </linearGradient>
+          <linearGradient id="menuGlyphEraserFill" x1="5" y1="5" x2="18" y2="19" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#ede9fe" />
+            <stop offset="1" stopColor="#c4b5fd" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M14.3 4.6 4.8 14.1a2.2 2.2 0 0 0 0 3.1l1.9 1.9h6.6l6.7-6.7a2.2 2.2 0 0 0 0-3.1l-2.6-2.6a2.2 2.2 0 0 0-3.1 0Z"
+          fill="url(#menuGlyphEraserFill)"
+          stroke="url(#menuGlyphEraser)"
+          strokeWidth="1.9"
+          strokeLinejoin="round"
+        />
+        <path d="m9.2 9.7 5.4 5.4M13.7 19.2h6.2" stroke="url(#menuGlyphEraser)" strokeWidth="1.9" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (name === 'wand') {
+    return (
+      <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="menuGlyphWand" x1="4" y1="20" x2="18" y2="6" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#ea580c" />
+            <stop offset=".55" stopColor="#f59e0b" />
+            <stop offset="1" stopColor="#fbbf24" />
+          </linearGradient>
+        </defs>
+        <path d="M4 20 15.8 8.2" stroke="url(#menuGlyphWand)" strokeWidth="3.2" strokeLinecap="round" />
+        <path d="m14.8 7.2 1.4-1.4" stroke="#f59e0b" strokeWidth="1.4" strokeLinecap="round" />
+        <path
+          d="M18.3 3.2 19 5l1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8ZM7 2.8l.5 1.3 1.3.5-1.3.5L7 6.4 6.5 5.1 5.2 4.6l1.3-.5L7 2.8ZM19.8 12.6l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5.5-1.3Z"
+          fill="#f59e0b"
+        />
+      </svg>
+    );
+  }
+  if (name === 'gamepad') {
+    return (
+      <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+        <path
+          d="M7.5 8.5h9a4.5 4.5 0 0 1 4.4 5.5l-.9 3.6a2.2 2.2 0 0 1-4 .7L14.8 17H9.2L8 18.3a2.2 2.2 0 0 1-4-.7l-.9-3.6A4.5 4.5 0 0 1 7.5 8.5Z"
+          fill="#ffffff"
+          fillOpacity=".16"
+          stroke="#ffffff"
+          strokeWidth="1.9"
+          strokeLinejoin="round"
+        />
+        <path d="M8 11.2v3.6M6.2 13h3.6" stroke="#ffffff" strokeWidth="1.9" strokeLinecap="round" />
+        <circle cx="15" cy="12" r="1.1" fill="#ede9fe" />
+        <circle cx="17.3" cy="14.2" r="1.1" fill="#ede9fe" />
+      </svg>
+    );
+  }
+  return null;
+}
+
+/** Gold crown shield that overlaps the top-right corner of the Daily card. */
+function CrownBadge() {
+  return (
+    <span className="menu-crown-badge" aria-hidden="true">
+      <svg viewBox="0 0 40 40" className="w-full h-full" fill="none">
+        <defs>
+          <linearGradient id="menuCrownShield" x1="8" y1="3" x2="32" y2="38" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#fde047" />
+            <stop offset=".55" stopColor="#fbbf24" />
+            <stop offset="1" stopColor="#f97316" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M20 2.8 35 8.8v11.7c0 7.5-6.6 13.3-15 16.7C11.6 33.8 5 28 5 20.5V8.8L20 2.8Z"
+          fill="url(#menuCrownShield)"
+          stroke="#fff7d6"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+        <path d="M10.5 24.3 12.5 13l5 4.6L20 10.8l2.5 6.8 5-4.6 2 11.3H10.5Z" fill="#ffffff" fillOpacity=".95" />
+        <rect x="11.5" y="26" width="17" height="2.6" rx="1.3" fill="#ffffff" fillOpacity=".95" />
+      </svg>
+    </span>
+  );
+}
+
+/** Decorative lavender wave backdrop. */
+function MenuBackdrop() {
+  return (
+    <div className="menu-backdrop" aria-hidden="true">
+      <svg className="menu-waves" viewBox="0 0 430 932" preserveAspectRatio="xMidYMid slice" fill="none">
+        <defs>
+          <linearGradient id="menuWaveA" x1="0" y1="0" x2="430" y2="400" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#d9ccff" stopOpacity=".95" />
+            <stop offset="1" stopColor="#f1ebff" stopOpacity=".1" />
+          </linearGradient>
+          <linearGradient id="menuWaveB" x1="430" y1="0" x2="240" y2="430" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#c7b4ff" stopOpacity=".75" />
+            <stop offset="1" stopColor="#efe8ff" stopOpacity=".05" />
+          </linearGradient>
+          <linearGradient id="menuWaveC" x1="0" y1="620" x2="430" y2="932" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#e4d9ff" stopOpacity=".75" />
+            <stop offset="1" stopColor="#f7f3ff" stopOpacity=".15" />
+          </linearGradient>
+          <radialGradient id="menuWaveGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(215 80) rotate(90) scale(215 330)">
+            <stop stopColor="#c4b5fd" stopOpacity=".6" />
+            <stop offset="1" stopColor="#ede9fe" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="215" cy="72" rx="330" ry="212" fill="url(#menuWaveGlow)" />
+        <path d="M0 0h250c-38 64-118 128-250 170V0Z" fill="url(#menuWaveA)" />
+        <path d="M430 36c-62 75-100 150-76 218 19 55 64 83 76 108V36Z" fill="url(#menuWaveB)" opacity=".8" />
+        <path d="M0 250c96-48 188-20 246 46 54 62 106 86 184 70v-76c-56 20-106 2-150-48-64-72-164-92-280-34v42Z" fill="url(#menuWaveA)" opacity=".45" />
+        <path d="M0 694c86-52 166-36 238 16 64 46 128 56 192 28v194H0V694Z" fill="url(#menuWaveC)" />
+        <path d="M430 560c-72 24-134 84-148 168-8 50 2 102 22 142h126V560Z" fill="url(#menuWaveB)" opacity=".45" />
+      </svg>
+    </div>
   );
 }
 
@@ -102,150 +398,193 @@ export function MenuScreen({
   const totalStars = LEVELS.reduce((total, _, index) => total + (starsByLevel[index] || 0), 0);
   const daily = dailyInfo || { playedToday: false, streak: 0, bestScore: 0, nextInMs: 0 };
 
+  const title = t(locale, 'app.title');
+  const splitAt = title.indexOf(' ');
+  const titleLead = splitAt > 0 ? title.slice(0, splitAt) : title;
+  const titleAccent = splitAt > 0 ? title.slice(splitAt + 1) : '';
+  const giftCooldown = formatGiftCooldown(giftStatus.remaining);
+
   return (
-    <div className={`h-[100dvh] flex flex-col overflow-hidden bg-surface-canvas text-ink relative ${highContrast ? 'high-contrast' : ''}`}>
-      <div className="pointer-events-none absolute inset-0 dot-bg opacity-45" aria-hidden="true" />
-      <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-[260px] rounded-full bg-line-subtleSoft blur-3xl" aria-hidden="true" />
+    <div className={`menu-shell h-[100dvh] flex flex-col overflow-hidden relative ${highContrast ? 'high-contrast' : ''}`}>
+      <MenuBackdrop />
 
       {/* Top utility bar */}
-      <header className="relative z-raised shrink-0 w-full max-w-md mx-auto px-4 pt-[max(0.875rem,env(safe-area-inset-top))] pb-2 flex items-center justify-between gap-2">
-        <div className="ui-chip">
-          <Icon name="star" className="w-3.5 h-3.5 text-warning" />
+      <header className="relative z-raised shrink-0 w-full max-w-md mx-auto px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-1.5 flex items-center justify-between gap-2">
+        <div className="menu-star-chip">
+          <Icon name="star" className="menu-star-glyph w-4 h-4 shrink-0" />
           <span>{totalStars}</span>
-          <span className="text-ink-faint font-bold">/ {LEVELS.length * 3}</span>
+          <span className="menu-star-chip-total">/ {LEVELS.length * 3}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={onToggleSound}
             aria-label={save.sound ? t(locale, 'menu.soundOn') : t(locale, 'menu.soundOff')}
-            className="ui-icon-btn"
+            className="menu-icon-btn"
           >
-            <Icon name={save.sound ? 'soundOn' : 'soundOff'} className="w-4 h-4" />
+            <Icon name={save.sound ? 'soundOn' : 'soundOff'} className="w-[18px] h-[18px]" />
           </button>
           <button
             type="button"
             onClick={() => setAchievementsOpen(true)}
             aria-label={t(locale, 'menu.achievements')}
-            className="ui-icon-btn"
+            className="menu-icon-btn"
           >
-            <Icon name="trophy" className="w-4 h-4" />
+            <Icon name="trophy" className="w-[18px] h-[18px]" />
           </button>
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}
             aria-label={t(locale, 'menu.settings')}
-            className="ui-icon-btn"
+            className="menu-icon-btn"
           >
-            <Icon name="gear" className="w-4 h-4" />
+            <Icon name="gear" className="w-[18px] h-[18px]" />
           </button>
           <button
             type="button"
             onClick={onReset}
             aria-label={t(locale, 'menu.resetProgress')}
-            className="ui-icon-btn hover:!text-danger hover:!border-danger"
+            className="menu-icon-btn hover:!text-danger hover:!border-danger"
           >
-            <Icon name="restart" className="w-4 h-4" />
+            <Icon name="restart" className="w-[18px] h-[18px]" />
           </button>
         </div>
       </header>
 
-      <main className="relative z-raised flex-1 min-h-0 w-full max-w-md mx-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4 overflow-y-auto no-scrollbar">
+      <main className="relative z-raised flex-1 min-h-0 w-full max-w-md mx-auto px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] space-y-2 overflow-y-auto no-scrollbar">
         {/* Hero */}
-        <section className="text-center pt-2 pb-1">
-          <BrandMark />
-          <h1 className="text-3xl font-black tracking-tight text-ink-strong mt-3 leading-none">{t(locale, 'app.title')}</h1>
-          <p className="ui-label mt-2">{t(locale, 'app.tagline')}</p>
+        <section className="text-center pt-0.5 pb-0">
+          <div className="menu-hero">
+            <div className="menu-iso-tile is-left" aria-hidden="true">
+              <IsoArrowTile side="left" />
+            </div>
+            <div className="menu-brand-mark" aria-hidden="true">
+              <BrandMark />
+            </div>
+            <div className="menu-iso-tile is-right" aria-hidden="true">
+              <IsoArrowTile side="right" />
+            </div>
+          </div>
+          <h1 className="menu-title" aria-label={title}>
+            <span>{titleLead}</span>
+            {titleAccent ? (
+              <>
+                {' '}
+                <span className="menu-title-accent">{titleAccent}</span>
+              </>
+            ) : null}
+          </h1>
+          <p className="menu-tagline">{t(locale, 'app.tagline')}</p>
         </section>
 
         {/* Primary Play Actions */}
-        <section className="flex flex-col gap-2.5">
+        <section className="flex flex-col gap-2">
           <button
             type="button"
             onClick={() => onStartLevel(continueIdx)}
-            className="ui-btn ui-btn-primary !min-h-14 w-full !text-md py-3.5 px-5"
+            className="menu-play-btn w-full"
           >
-            <Icon name="play" className="w-5 h-5" />
-            <span>{t(locale, 'menu.play', { level: continueIdx + 1 })}</span>
+            <Icon name="play" className="menu-play-glyph w-6 h-6 shrink-0" />
+            <span className="menu-play-label">{t(locale, 'menu.play', { level: continueIdx + 1 })}</span>
+            <Icon name="chevronRight" className="menu-play-chevron w-6 h-6 shrink-0" />
           </button>
 
           {/* Daily Challenge: one deterministic board per local calendar day. */}
           <button
             type="button"
             onClick={() => onStartDaily()}
-            className={`ui-btn w-full !min-h-12 text-sm py-2.5 px-3 ${
-              daily.playedToday
-                ? 'bg-surface-sunken border border-line-subtle text-ink-faint'
-                : 'bg-accent-soft border border-accent text-ink-strong shadow-sm'
-            }`}
+            className={`menu-daily-card ${daily.playedToday ? 'is-done' : ''}`}
           >
-            <Icon name="calendar" className="w-4 h-4 shrink-0" />
-            <span className="truncate">{t(locale, 'daily.title')}</span>
-            {daily.streak > 0 && (
-              <span className="text-2xs font-black bg-surface-sunken text-ink-muted px-1.5 py-0.5 rounded-full shrink-0">
-                {t(locale, 'daily.streak', { count: daily.streak })}
+            <CrownBadge />
+            <span className="menu-daily-icon" aria-hidden="true">
+              <MenuGlyph name="calendar" className="w-6 h-6" />
+            </span>
+            <span className="menu-daily-copy">
+              <span className="menu-daily-title">
+                <span>{t(locale, 'daily.title')}</span>
+                {daily.streak > 0 && (
+                  <span className="menu-streak-badge">{t(locale, 'daily.streak', { count: daily.streak })}</span>
+                )}
               </span>
-            )}
-            <span className="text-2xs font-bold text-ink-faint shrink-0">
-              {daily.playedToday ? t(locale, 'menu.dailyDone') : t(locale, 'daily.play')}
+              <span className="menu-daily-sub">{t(locale, 'menu.dailySub')}</span>
+            </span>
+            <span className="menu-pill-cta">
+              <span>{daily.playedToday ? t(locale, 'menu.dailyDone') : t(locale, 'menu.playNow')}</span>
+              <Icon name="chevronRight" className="w-3.5 h-3.5 shrink-0" />
             </span>
           </button>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => onStartEndless(1)}
-              className="ui-btn ui-btn-secondary !min-h-12 text-sm py-2.5 px-3"
+              className="menu-action-card is-endless"
             >
-              <Icon name="wand" className="w-4 h-4 text-ink-muted" />
-              <span>{t(locale, 'menu.endless')}</span>
-              {save.endlessBest > 0 && (
-                <span className="text-2xs font-black bg-surface-sunken text-ink-muted px-1.5 py-0.5 rounded-full">
-                  {save.endlessBest}
+              <span className="menu-action-icon" aria-hidden="true">
+                <MenuGlyph name="infinity" className="w-6 h-6" />
+              </span>
+              <span className="menu-action-copy">
+                <span className="menu-action-title">
+                  <span>{t(locale, 'menu.endless')}</span>
+                  {save.endlessBest > 0 && (
+                    <span className="menu-best-badge">{save.endlessBest}</span>
+                  )}
                 </span>
-              )}
+                <span className="menu-action-sub">{t(locale, 'menu.endlessSub')}</span>
+              </span>
             </button>
 
             <button
               type="button"
               onClick={onClaimGift}
               disabled={!giftStatus.available}
-              aria-label={giftStatus.available ? t(locale, 'menu.freeGift') : t(locale, 'menu.giftCooldown', { time: formatGiftCooldown(giftStatus.remaining) })}
-              className={`ui-btn !min-h-12 text-sm px-3 py-2.5 ${
-                giftStatus.available
-                  ? 'bg-warning-soft border border-warning text-warning-ink shadow-sm'
-                  : 'bg-surface-sunken border border-line-subtle text-ink-faint cursor-default'
-              }`}
+              aria-label={giftStatus.available ? t(locale, 'menu.freeGift') : t(locale, 'menu.giftCooldown', { time: giftCooldown })}
+              className={`menu-action-card is-gift ${giftStatus.available ? '' : 'is-cooling'}`}
             >
-              <Icon name="gift" className={`w-4 h-4 shrink-0 ${giftStatus.available ? 'text-warning' : 'text-ink-faint'}`} />
-              <span className="truncate">
-                {giftStatus.available ? t(locale, 'menu.freeGift') : formatGiftCooldown(giftStatus.remaining)}
+              <span className="menu-action-icon" aria-hidden="true">
+                <MenuGlyph name="gift" className="w-6 h-6" />
+              </span>
+              <span className="menu-action-copy">
+                <span className="menu-action-title">{t(locale, 'menu.freeGift')}</span>
+                <span className="menu-action-sub">
+                  {giftStatus.available ? t(locale, 'menu.giftSub') : giftCooldown}
+                </span>
               </span>
             </button>
           </div>
 
-          <button type="button" onClick={onReplayTutorial} className="ui-btn ui-btn-secondary !min-h-11 w-full text-xs py-2">
-            {t(locale, 'menu.replayTutorial')}
+          <button type="button" onClick={onReplayTutorial} className="menu-replay-btn w-full">
+            <span className="menu-replay-icon" aria-hidden="true">
+              <MenuGlyph name="cap" className="w-6 h-6" />
+            </span>
+            <span>{t(locale, 'menu.replayTutorial')}</span>
+            <Icon name="chevronRight" className="menu-replay-chevron w-5 h-5" />
           </button>
 
-          {/* Minimal Power-up Strip */}
-          <div className="flex items-center justify-around rounded-xl bg-surface-raised border border-line-subtle py-2.5 px-2 text-xs font-extrabold text-ink">
-            <span className="inline-flex items-center gap-1.5">
-              <Icon name="bulb" className="w-4 h-4 text-warning" />
-              <span>{t(locale, 'power.hint')}</span>
-              <strong className="text-ink-strong">×{save.powerups.hint}</strong>
+          {/* Power-up Strip */}
+          <div className="menu-power-strip">
+            <span className="menu-power-item">
+              <MenuGlyph name="bulb" className="w-5 h-5 shrink-0" />
+              <span className="menu-power-text">
+                <span>{t(locale, 'power.hint')}</span>
+                <strong>×{save.powerups.hint}</strong>
+              </span>
             </span>
-            <span className="h-3.5 w-px bg-line-subtle" aria-hidden="true" />
-            <span className="inline-flex items-center gap-1.5">
-              <Icon name="eraser" className="w-4 h-4 text-ink-muted" />
-              <span>{t(locale, 'power.eraser')}</span>
-              <strong className="text-ink-strong">×{save.powerups.eraser}</strong>
+            <span className="menu-power-divider" aria-hidden="true" />
+            <span className="menu-power-item">
+              <MenuGlyph name="eraser" className="w-5 h-5 shrink-0" />
+              <span className="menu-power-text">
+                <span>{t(locale, 'power.eraser')}</span>
+                <strong>×{save.powerups.eraser}</strong>
+              </span>
             </span>
-            <span className="h-3.5 w-px bg-line-subtle" aria-hidden="true" />
-            <span className="inline-flex items-center gap-1.5">
-              <Icon name="wand" className="w-4 h-4 text-ink-muted" />
-              <span>{t(locale, 'power.wand')}</span>
-              <strong className="text-ink-strong">×{save.powerups.wand}</strong>
+            <span className="menu-power-divider" aria-hidden="true" />
+            <span className="menu-power-item">
+              <MenuGlyph name="wand" className="w-5 h-5 shrink-0" />
+              <span className="menu-power-text">
+                <span>{t(locale, 'power.wand')}</span>
+                <strong>×{save.powerups.wand}</strong>
+              </span>
             </span>
           </div>
         </section>
@@ -254,8 +593,11 @@ export function MenuScreen({
         <LevelSelector save={save} onStartLevel={onStartLevel} continueIdx={continueIdx} locale={locale} />
 
         {/* Concise Rules */}
-        <footer className="rounded-xl border border-line-subtle bg-surface-raised px-4 py-3 text-xs font-semibold text-ink-muted leading-relaxed text-center">
-          {t(locale, 'app.rules')}
+        <footer className="menu-tip-card">
+          <span className="menu-tip-icon" aria-hidden="true">
+            <MenuGlyph name="gamepad" className="w-6 h-6" />
+          </span>
+          <p className="menu-tip-text">{t(locale, 'app.rules')}</p>
         </footer>
       </main>
 

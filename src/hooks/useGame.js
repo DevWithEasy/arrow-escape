@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { generateLevel, endlessConfig, buildOccupancyGrid, buildOccupied, checkRay, findFreeArrows, rayCells, DIRS } from '../game/generator.js';
 import { LEVELS } from '../game/levelConfigs.js';
-import { TUTORIAL_LEVEL_COUNT } from '../game/tutorialLevels.js';
+import { TUTORIAL_LEVELS, TUTORIAL_LEVEL_COUNT } from '../game/tutorialLevels.js';
 import { requestLevelInWorker, shouldUseGeneratorWorker } from '../game/levelGeneratorClient.js';
 import { audio } from '../game/audio.js';
 import { claimGift, formatGiftCooldown, getComboMultiplier, getLevelClearReward } from '../game/economy.js';
 import { CELL, ESCAPE_MS } from '../game/constants.js';
 import { createDefaultSave, loadSave, persistSave, unitVolume } from '../game/save.js';
 import { getChapter } from '../game/chapters.js';
-import { dailyConfig, dailyDate, dailyLevel, dailyStatus, previousDayOf, recordDailyResult } from '../game/daily.js';
+import { dailyConfig, dailyDate, dailyStatus, previousDayOf, recordDailyResult } from '../game/daily.js';
 import { achievementsAfterClear, evaluateAchievements } from '../game/achievements.js';
 import { buildShareSummary, shareResult } from '../game/shareCard.js';
 import { normaliseLocale, t } from '../game/i18n.js';
@@ -28,7 +28,7 @@ export function useGame() {
 
   const [save, setSave] = useState(loadSave);
   const [screen, setScreen] = useState('menu'); // menu | game
-  const [mode, setMode] = useState('levels'); // levels | endless
+  const [mode, setMode] = useState('levels'); // levels | endless | daily | tutorial
   const [levelIndex, setLevelIndex] = useState(0);
   const [endlessN, setEndlessN] = useState(1);
   const [levelCfg, setLevelCfg] = useState(LEVELS[0]);
@@ -169,7 +169,7 @@ export function useGame() {
   useEffect(() => {
     const active = screen === 'game' && !modal && !isGenerating && save.sound;
     if (!active) { audio.stopMusic(); return; }
-    audio.setMusicProfile(mode === 'endless' ? 'summit' : getChapter(levelIndex).id);
+    audio.setMusicProfile(mode === 'endless' ? 'summit' : mode === 'tutorial' ? 'tutorial' : getChapter(levelIndex).id);
     audio.startMusic();
   }, [screen, modal, isGenerating, save.sound, mode, levelIndex]);
   useEffect(() => {
@@ -396,6 +396,10 @@ export function useGame() {
   }, [cancelGeneration, cancelTimer, clearTimers, showToast, invalidateRun, resetGestures, resetFit, schedule]);
 
   function startLevel(idx) { startWithCfg(LEVELS[idx], idx, 'levels', 1); }
+  function startTutorialStep(step) {
+    if (step < 0 || step >= TUTORIAL_LEVEL_COUNT) return;
+    startWithCfg(TUTORIAL_LEVELS[step], step, 'tutorial', 1);
+  }
   function startTutorial() {
     const next = {
       ...saveRef.current,
@@ -404,7 +408,7 @@ export function useGame() {
     };
     saveRef.current = next;
     setSave(next);
-    startLevel(0);
+    startTutorialStep(0);
   }
   function startEndless(n) { startWithCfg(endlessConfig(n), 0, 'endless', n); }
 
@@ -416,7 +420,7 @@ export function useGame() {
   function startDaily(date = dailyDate()) {
     const today = dailyDate(date);
     if (!today) return;
-    startWithCfg(dailyConfig(today), dailyLevel(today), 'daily', 0);
+    startWithCfg(dailyConfig(today), 0, 'daily', 1);
   }
   function restartLevel() { startWithCfg(levelCfg, levelIndex, mode, endlessN, true); }
   function goToMenu() {
@@ -450,7 +454,7 @@ export function useGame() {
     const earnedMilestone = !relaxed && Boolean(clearReward.hint);
     setWinReward(earnedMilestone);
     const stars = Math.min(relaxed ? 1 : 3, Math.max(1, heartsRef.current));
-    const isTutorialFinish = mode === 'levels' && levelIndex === TUTORIAL_LEVEL_COUNT - 1;
+    const isTutorialFinish = mode === 'tutorial' && levelIndex === TUTORIAL_LEVEL_COUNT - 1;
     const today = dailyDate();
 
     // Compute the retention outcome from the pre-win save so the toast can name
@@ -490,7 +494,10 @@ export function useGame() {
     for (const id of outcome.newlyUnlocked) emit('achievement_unlocked', { achievement: id });
 
     setSave(prev => {
-      let next = recordLevelResult(prev, {
+      // Daily runs are recorded only in `daily`, and the optional tutorial is
+      // not part of campaign progress; neither touches stars, unlocks or best
+      // scores (levelIndex is the step index during the tutorial).
+      let next = (mode === 'daily' || mode === 'tutorial') ? prev : recordLevelResult(prev, {
         mode,
         levelIndex,
         endlessN,
@@ -570,7 +577,7 @@ export function useGame() {
   }
 
   function dismissCoach() {
-    if (mode !== 'levels' || levelIndex >= TUTORIAL_LEVEL_COUNT || saveRef.current.tutorial?.completed) return;
+    if (mode !== 'tutorial' || !levelCfg.tutorial || saveRef.current.tutorial?.completed) return;
     if (saveRef.current.tutorial?.dismissedStep === levelIndex) return;
     const next = {
       ...saveRef.current,
@@ -777,6 +784,11 @@ export function useGame() {
     audio.click();
     if (mode === 'endless') { startEndless(endlessN + 1); return; }
     if (mode === 'daily') { goToMenu(); return; }
+    if (mode === 'tutorial') {
+      if (levelIndex < TUTORIAL_LEVEL_COUNT - 1) startTutorialStep(levelIndex + 1);
+      else goToMenu();
+      return;
+    }
     if (levelIndex < LEVELS.length - 1) startLevel(levelIndex + 1);
     else goToMenu();
   }

@@ -37,14 +37,14 @@ export function ModalDialog({ labelledBy, className = 'max-w-sm', children }) {
   }
 
   return (
-    <div className="fixed inset-0 z-modal bg-surface-overlay backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-modal app-modal-overlay backdrop-blur-sm flex items-center justify-center p-4">
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
         onKeyDown={onKeyDown}
-        className={`animate-pop bg-surface-raised rounded-2xl shadow-xl p-6 w-full ${className}`}
+        className={`app-modal animate-pop w-full ${className}`}
       >
         {children}
       </div>

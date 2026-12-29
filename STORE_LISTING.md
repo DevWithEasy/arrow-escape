@@ -18,10 +18,11 @@ a heart. Rescue the animal in the cage, keep three hearts, and clear the board.
 There is no timer and no fail state you cannot recover from. The puzzle is the
 point.
 
-**100 campaign levels**, starting with ten handcrafted tutorial lessons that
-teach one idea at a time, then ninety generated boards across six chapters:
-First Escape, Meadow, River, Canyon, Summit and Legend. Boards grow to a
-mobile-friendly 24×24 with a normalised difficulty curve.
+**100 campaign levels**, opening straight into 10–15 arrow puzzles and ramping
+through dense, full-screen boards across six chapters: First Escape, Meadow,
+River, Canyon, Summit and Legend. A separate ten-lesson tutorial is always
+available from the menu if you want a guided replay. Boards grow to a
+mobile-friendly 26×26 with a normalised difficulty curve.
 
 **A Daily Challenge** — one board per calendar day, identical for every player,
 reproducible offline. Consecutive days build a streak; only the first attempt of

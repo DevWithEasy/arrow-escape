@@ -1,18 +1,19 @@
 // Precomputed campaign configuration. Keeping this table separate from the
 // generator avoids running shape-mask generation during module initialization.
-// The first ten levels form a readable, handcrafted tutorial curriculum.
-import { TUTORIAL_LEVELS } from './tutorialLevels.js';
+// The campaign opens with dense 10–15 arrow boards, then ramps into the full
+// 100-level progression. The handcrafted lessons live separately in
+// tutorialLevels.js and are reachable from the menu's "Replay tutorial" action.
 const ROWS = [
-  [12,"rect",19,"Challenger · Tangle",8020,null],
-  [12,"rect",19,"Challenger · Tangle",15939,null],
-  [12,"circle",13,"Challenger · Orbit",23858,null],
-  [12,"rect",19,"Challenger · Tangle",31777,null],
-  [12,"diamond",11,"Challenger · Gemstone",39696,null],
-  [12,"heart",11,"Challenger · Heart Knot",47615,null],
-  [12,"rect",19,"Challenger · Tangle",55534,null],
-  [13,"leaf",11,"Challenger · Wild Leaf",63453,null],
-  [13,"camel",8,"Challenger · Camel Maze",71372,null],
-  [13,"rescue",20,"Challenger · Animal Rescue",79291,"sheep"],
+  [7,"rect",10,"Starter · Tangle",8000,null],
+  [7,"rect",11,"Starter · Tangle",8004,null],
+  [8,"circle",11,"Starter · Orbit",8034,null],
+  [8,"rect",12,"Starter · Tangle",8000,null],
+  [9,"circle",12,"Starter · Orbit",8001,null],
+  [9,"rect",13,"Starter · Tangle",8000,null],
+  [10,"circle",13,"Starter · Orbit",8000,null],
+  [10,"rect",14,"Starter · Tangle",8000,null],
+  [11,"rect",15,"Starter · Tangle",8000,null],
+  [12,"rescue",15,"Starter · Animal Rescue",8000,"sheep"],
   [13,"rect",22,"Tricky · Tangle",87210,null],
   [13,"rect",22,"Tricky · Tangle",95129,null],
   [13,"circle",16,"Tricky · Orbit",103048,null],
@@ -105,17 +106,12 @@ const ROWS = [
   [26,"rescue",101,"Legend · Animal Rescue",792001,"penguin"],
 ];
 
-const generatedCampaign = ROWS.slice(10).map(([size, shape, target, label, seed, animal], rowIndex) => {
-  const index = rowIndex + 10;
-  return {
-    size,
-    shape,
-    target,
-    difficulty: Math.min(1, 0.25 + (index / 99) * 0.75),
-    label,
-    seed,
-    ...(animal ? { animal } : {}),
-  };
-});
-
-export const LEVELS = [...TUTORIAL_LEVELS, ...generatedCampaign];
+export const LEVELS = ROWS.map(([size, shape, target, label, seed, animal], index) => ({
+  size,
+  shape,
+  target,
+  difficulty: Math.min(1, 0.25 + (index / 99) * 0.75),
+  label,
+  seed,
+  ...(animal ? { animal } : {}),
+}));

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { startLevel, arrows } from './helpers.js';
+import { boot, startLevel, arrows } from './helpers.js';
 
 test.describe('board sizing, gestures and worker generation', () => {
   test('the largest board fits the viewport after worker generation', async ({ page }) => {
@@ -48,14 +48,16 @@ test.describe('board sizing, gestures and worker generation', () => {
   });
 
   test('a tap after a gesture still plays an arrow', async ({ page }) => {
-    await startLevel(page, 1);
+    await boot(page);
+    await page.getByRole('button', { name: 'Replay tutorial' }).click();
+    await page.waitForSelector('[data-board]');
     const box = await page.locator('[data-board]').boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2, { steps: 6 });
     await page.mouse.up();
 
-    // Level 2's second arrow is free.
+    // The tutorial opens with a single free arrow.
     const count = await arrows(page).count();
     await arrows(page).last().click({ force: true });
     await expect(arrows(page)).toHaveCount(count - 1);

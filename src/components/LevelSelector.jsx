@@ -7,6 +7,32 @@ import { Icon } from './Icons.jsx';
 const TIER_SIZE = 20;
 const TIER_COUNT = Math.ceil(LEVELS.length / TIER_SIZE);
 
+function LevelsGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="menuGlyphLevels" x1="3" y1="19" x2="21" y2="5" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#8b5cf6" />
+          <stop offset="1" stopColor="#5b21b6" />
+        </linearGradient>
+      </defs>
+      <rect x="2.5" y="13" width="3.8" height="8" rx="1.9" fill="url(#menuGlyphLevels)" />
+      <rect x="8.1" y="8" width="3.8" height="13" rx="1.9" fill="url(#menuGlyphLevels)" />
+      <rect x="13.7" y="10.5" width="3.8" height="10.5" rx="1.9" fill="url(#menuGlyphLevels)" />
+      <rect x="19.3" y="3.5" width="3.8" height="17.5" rx="1.9" fill="url(#menuGlyphLevels)" transform="translate(-1.6 0)" />
+    </svg>
+  );
+}
+
+function ChapterLeaf() {
+  return (
+    <svg viewBox="0 0 20 20" className="w-3.5 h-3.5 shrink-0" fill="none" aria-hidden="true">
+      <path d="M16.8 3.2C8.5 3.2 3.2 6.6 3.2 12.5c0 2 1.3 3.6 3.2 4.2 5.2 1.4 10.4-3.6 10.4-13.5Z" fill="#22c55e" />
+      <path d="M5.5 15.5c2-4 5.5-7 9.5-9" stroke="#dcfce7" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function LevelSelector({ save, onStartLevel, continueIdx = 0, locale: localeProp }) {
   const locale = normaliseLocale(localeProp ?? save.locale);
   const [tier, setTier] = useState(() => Math.min(TIER_COUNT - 1, Math.max(0, Math.floor(continueIdx / TIER_SIZE))));
@@ -40,15 +66,20 @@ export function LevelSelector({ save, onStartLevel, continueIdx = 0, locale: loc
   }
 
   return (
-    <section className="ui-surface p-4 min-h-0">
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <h2 className="text-sm font-black tracking-tight text-ink-strong">{t(locale, 'menu.levels')}</h2>
-        <span className="text-xs font-bold text-ink-muted whitespace-nowrap">
-          {t(locale, 'menu.totalStars')} <strong className="text-ink-strong">{totalStars} / {LEVELS.length * 3} ★</strong>
+    <section className="menu-levels-card min-h-0">
+      <div className="menu-levels-head">
+        <h2 className="menu-levels-title">
+          <LevelsGlyph />
+          <span>{t(locale, 'menu.levels')}</span>
+        </h2>
+        <span className="menu-stars-pill">
+          {t(locale, 'menu.totalStars')}
+          <strong>{totalStars} / {LEVELS.length * 3}</strong>
+          <span className="menu-stars-star" aria-hidden="true">★</span>
         </span>
       </div>
       <div
-        className="grid grid-cols-5 gap-1 p-1 rounded-xl bg-surface-sunken mb-2"
+        className="menu-tier-tabs grid grid-cols-5"
         role="tablist"
         aria-label={t(locale, 'menu.tiers')}
         aria-orientation="horizontal"
@@ -70,9 +101,7 @@ export function LevelSelector({ save, onStartLevel, continueIdx = 0, locale: loc
               ref={element => { tabRefs.current[index] = element; }}
               key={index}
               onClick={() => setTier(index)}
-              className={`min-h-11 min-w-11 px-1 rounded-lg text-xs font-extrabold transition active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                active ? 'bg-ink-strong text-ink-inverse shadow-sm' : 'text-ink-muted hover:text-ink-strong'
-              }`}
+              className={`menu-tier-tab min-h-11 min-w-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${active ? 'is-active' : ''}`}
             >
               {from}–{to}
             </button>
@@ -81,16 +110,21 @@ export function LevelSelector({ save, onStartLevel, continueIdx = 0, locale: loc
       </div>
       {/* Chapter context for the visible range — keeps the 20-level tabs but
           tells the player which named chapter they are browsing. */}
-      <div className="mb-3 flex flex-wrap items-center gap-1.5">
+      <div className="menu-chapters">
         {visibleChapters.map(ch => (
-          <span key={ch.id} className="ui-chip !py-0.5 !text-2xs" style={{ color: ch.accent, borderColor: ch.accent }}>
-            {ch.id === 'tutorial' ? t(locale, 'chapter.tutorialBadge') : t(locale, 'chapter.badge', { number: CHAPTERS.indexOf(ch) - 1 })} · {t(locale, `chapter.${ch.id}`)}
+          <span key={ch.id} className="menu-chapter-badge">
+            <ChapterLeaf />
+            <span>
+              {ch.id === 'tutorial' ? t(locale, 'chapter.tutorialBadge') : t(locale, 'chapter.badge', { number: CHAPTERS.indexOf(ch) - 1 })}
+              {' · '}
+              {t(locale, `chapter.${ch.id}`)}
+            </span>
           </span>
         ))}
       </div>
       <div
         id="tier-panel"
-        className="grid grid-cols-5 gap-2"
+        className="menu-level-grid grid grid-cols-5"
         role="tabpanel"
         aria-labelledby={`tier-tab-${tier}`}
         tabIndex={0}
@@ -109,28 +143,24 @@ export function LevelSelector({ save, onStartLevel, continueIdx = 0, locale: loc
               onClick={() => onStartLevel(index)}
               aria-label={locked ? t(locale, 'menu.levelLocked', { level: index + 1 }) : t(locale, 'menu.levelLabel', { level: index + 1 })}
               title={`${t(locale, `chapter.${chapter.id}`)} — ${t(locale, 'menu.levelLabel', { level: index + 1 })}`}
-              className={`relative min-h-12 min-w-11 rounded-lg font-extrabold flex flex-col items-center justify-center transition active:scale-90 border ${
-                locked
-                  ? 'bg-surface-sunken border-line-subtle text-ink-faint'
-                  : current
-                    ? 'bg-ink-strong border-ink-strong text-ink-inverse shadow-md'
-                    : 'bg-surface-raised border-line-subtle text-ink-strong hover:border-line-strong'
-              }`}
+              className={`menu-level-tile min-h-11 min-w-11 ${locked ? 'is-locked' : current ? 'is-current' : 'is-unlocked'}`}
             >
               {locked ? (
-                <Icon name="lock" className="w-3.5 h-3.5" />
+                <Icon name="lock" className="w-4 h-4" />
               ) : (
                 <>
-                  <span className="text-xs leading-none">{index + 1}</span>
-                  <span className="flex mt-1" aria-label={t(locale, 'common.stars', { stars, max: 3 })}>
+                  <span className="text-base leading-none">{index + 1}</span>
+                  <span className="menu-level-stars flex" aria-label={t(locale, 'common.stars', { stars, max: 3 })}>
                     {[1, 2, 3].map(star => (
                       <span
                         key={star}
                         className={
                           star <= stars
-                            ? 'text-warning text-2xs'
+                            ? current
+                              ? 'text-ink-inverse text-2xs'
+                              : 'text-warning text-2xs'
                             : current
-                              ? 'text-ink-inverse opacity-25 text-2xs'
+                              ? 'text-ink-inverse opacity-35 text-2xs'
                               : 'text-line-strong text-2xs'
                         }
                       >

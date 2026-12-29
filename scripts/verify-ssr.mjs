@@ -125,7 +125,7 @@ try {
     onClaimGift: () => {}, onToggleSound: () => {}, onToggleSetting: () => {}, onSetVolume: () => {},
     onReset: () => false, toast: null,
   })));
-  assert.match(menuHtml, /Tutorial · First Escape/, 'the level selector should name the visible chapter');
+  assert.match(menuHtml, /Starter · First Escape/, 'the level selector should name the visible chapter');
   assert.match(menuHtml, /Total stars/);
   assert.equal(CHAPTERS.length, 6);
 
@@ -165,16 +165,35 @@ try {
   const pauseHtml = normalizeHtml(renderToString(React.createElement(GameModals, { ...modalProps, modal: 'pause' })));
   assert.match(pauseHtml, /Paused/);
   assert.match(pauseHtml, /Resume/);
-  assert.match(pauseHtml, /Settings/);
-  assert.match(pauseHtml, /Haptics/);
-  assert.match(pauseHtml, /High contrast/);
-  assert.match(pauseHtml, /Relaxed \/ Practice/);
-  assert.match(pauseHtml, /Music volume/);
-  assert.match(pauseHtml, /Sound effects volume/);
-  assert.match(pauseHtml, /type="range"/);
-  assert.match(pauseHtml, /aria-valuetext="35 percent"/);
-  assert.match(pauseHtml, /Reset progress/);
-  assert.match(pauseHtml, /aria-checked="true"/);
+  assert.match(pauseHtml, /Restart Level/);
+  // The pause sheet stays a pause sheet: settings live in the menu's gear dialog,
+  // not behind the in-game back control.
+  assert.doesNotMatch(pauseHtml, /Settings/);
+  assert.doesNotMatch(pauseHtml, /Music volume/);
+  assert.doesNotMatch(pauseHtml, /type="range"/);
+  assert.doesNotMatch(pauseHtml, /Reset progress/);
+  assert.doesNotMatch(pauseHtml, /privacy/i);
+  // Settings still render every control where they belong: the menu dialog.
+  const { SettingsPanel } = await server.ssrLoadModule('/src/components/SettingsPanel.jsx');
+  const settingsHtml = normalizeHtml(renderToString(React.createElement(SettingsPanel, {
+    save: { sound: true, haptics: false, highContrast: true, relaxed: true, locale: 'en' },
+    locale: 'en',
+    onSetLocale: () => {}, onToggleSound: () => {}, onToggleHaptics: () => {}, onToggleMonochrome: () => {},
+    onToggleHighContrast: () => {}, onToggleRelaxed: () => {}, onSetVolume: () => {}, onReset: () => {},
+    onToggleConsent: () => {}, onExportSave: () => {}, onDeleteCloud: () => {},
+  })));
+  assert.match(settingsHtml, /Settings/);
+  assert.match(settingsHtml, /Language/);
+  assert.match(settingsHtml, /Haptics/);
+  assert.match(settingsHtml, /High contrast/);
+  assert.match(settingsHtml, /Relaxed \/ Practice/);
+  assert.match(settingsHtml, /Music volume/);
+  assert.match(settingsHtml, /Sound effects volume/);
+  assert.match(settingsHtml, /type="range"/);
+  assert.match(settingsHtml, /aria-valuetext="35 percent"/);
+  assert.match(settingsHtml, /Reset progress/);
+  assert.match(settingsHtml, /aria-checked="true"/);
+  assert.match(settingsHtml, /privacy/i);
   const completeHtml = normalizeHtml(renderToString(React.createElement(GameModals, {
     ...modalProps, modal: 'complete', animal: 'sheep', winReward: true, levelIndex: 4,
   })));

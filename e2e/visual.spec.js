@@ -54,7 +54,7 @@ const chapterBg = page => page.locator('[data-board]')
   .evaluate(el => getComputedStyle(el).getPropertyValue('--chapter-bg').trim());
 
 test('chapter themes change the board background', async ({ page }) => {
-  await startLevel(page, 0); // Tutorial chapter
+  await startLevel(page, 0); // Starter chapter (First Escape)
   const tutorialBg = await chapterBg(page);
   expect(tutorialBg).toContain('gradient');
   await page.screenshot({ path: `${SHOTS}/chapter-tutorial.png` });
