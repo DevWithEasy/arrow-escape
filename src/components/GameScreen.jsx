@@ -78,7 +78,7 @@ export function GameScreen({ game }) {
       <div ref={boardRef} data-board className={`board-surface relative flex-1 overflow-hidden dot-bg touch-none ${eraserMode ? 'cursor-crosshair' : ''} ${shakeId != null ? 'board-shake' : ''}`}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
         <div ref={boardTransformRef} className="board-transform absolute left-0 top-0" style={{ width: boardPx, height: boardPx, transform: `translate3d(${viewRef.current.tx}px, ${viewRef.current.ty}px, 0) scale(${viewRef.current.scale})`, transformOrigin: '0 0' }}>
-          <svg width={boardPx} height={boardPx} viewBox={`0 0 ${boardPx} ${boardPx}`} className="block overflow-visible">
+          <svg data-board-svg width={boardPx} height={boardPx} viewBox={`0 0 ${boardPx} ${boardPx}`} className="block overflow-visible">
             {/* Dot grid (active cells only — reveals the shape) */}
             <DotGrid cells={activeCells} />
             {/* Optional grid lines (Ruler mode) */}

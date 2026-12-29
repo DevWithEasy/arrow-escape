@@ -17,7 +17,7 @@ const INITIAL_DRAG = { moved: false, startX: 0, lastX: 0, startY: 0, lastY: 0, p
 
 // Owns board measurement, fit/zoom state and pan/pinch gestures. Intermediate
 // gestures update the DOM transform through refs; React commits once at the end.
-export function useBoardView({ screen, isGenerating, runId, boardPx, modal, inputLockedRef, schedule }) {
+export function useBoardView({ screen, isGenerating, runId, boardPx, modal, inputLockedRef }) {
   const [view, setView] = useState(INITIAL_VIEW);
   const [containerSize, setContainerSize] = useState({ w: 0, h: 0 });
   const boardRef = useRef(null);
@@ -115,6 +115,10 @@ export function useBoardView({ screen, isGenerating, runId, boardPx, modal, inpu
     // Do not capture to the container: that retargets clicks away from arrows.
     pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const drag = dragRef.current;
+    // A new gesture starts here, so any suppression left over from the previous
+    // one is stale and must be cleared. Without this a drag that ended over
+    // empty space would swallow the player's next tap.
+    suppressClickRef.current = false;
     drag.moved = false;
     drag.startX = drag.lastX = e.clientX;
     drag.startY = drag.lastY = e.clientY;
@@ -156,8 +160,11 @@ export function useBoardView({ screen, isGenerating, runId, boardPx, modal, inpu
     pointersRef.current.delete(e.pointerId);
     const drag = dragRef.current;
     if (drag.moved) {
+      // The browser emits a click as part of the same gesture that just panned
+      // the board. Suppress exactly that one; `onArrowClick` consumes the flag.
+      // A time window would also swallow a legitimate tap made right after a
+      // drag, which is what a fast player does.
       suppressClickRef.current = true;
-      schedule(() => { suppressClickRef.current = false; }, 150);
     }
     if (pointersRef.current.size === 0) {
       boardRef.current?.classList.remove('board-gesturing');

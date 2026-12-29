@@ -58,7 +58,7 @@ test.describe('core gameplay', () => {
     const eraser = page.getByRole('button', { name: /^Eraser, \d+ remaining$/ });
     await eraser.click();
     await page.keyboard.press('Escape');
-    await expect(page.locator('[data-live="polite"]')).toContainText('Eraser cancelled.');
+    await expect(page.getByRole('status').filter({ hasText: 'Eraser cancelled' })).toBeVisible();
     await expect(eraser).toHaveAttribute('aria-label', 'Eraser, 3 remaining');
   });
 

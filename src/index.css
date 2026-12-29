@@ -164,8 +164,9 @@ button { touch-action: manipulation; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  /* 44px is the minimum touch target the app holds itself to. */
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-full);
   background: var(--surface-raised);
   border: 1px solid var(--border-control);
