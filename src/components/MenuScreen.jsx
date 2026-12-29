@@ -387,6 +387,8 @@ export function MenuScreen({
   save, clock, onStartLevel, onReplayTutorial, onStartEndless, onStartDaily,
   onClaimGift, onToggleSound, onToggleSetting, onSetVolume, onReset, onSetLocale,
   onToggleConsent, onExportSave, onDeleteCloud,
+  authUser = null, authBusy = false, firebaseReady = false,
+  onSignInGoogle, onSignOutGoogle, onSyncNow,
   dailyInfo, unlocked = [], newlyUnlocked = [], toast, highContrast = false,
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -423,6 +425,15 @@ export function MenuScreen({
             className="menu-icon-btn"
           >
             <Icon name={save.sound ? 'soundOn' : 'soundOff'} className="w-[18px] h-[18px]" />
+          </button>
+          <button
+            type="button"
+            onClick={onReplayTutorial}
+            aria-label={t(locale, 'menu.replayTutorial')}
+            title={t(locale, 'menu.replayTutorial')}
+            className="menu-icon-btn"
+          >
+            <MenuGlyph name="cap" className="w-[18px] h-[18px]" />
           </button>
           <button
             type="button"
@@ -474,64 +485,57 @@ export function MenuScreen({
               </>
             ) : null}
           </h1>
-          <p className="menu-tagline">{t(locale, 'app.tagline')}</p>
         </section>
 
         {/* Primary Play Actions */}
-        <section className="flex flex-col gap-2">
+        <section className="flex flex-col gap-1.5">
           <button
             type="button"
             onClick={() => onStartLevel(continueIdx)}
+            aria-label={t(locale, 'menu.play', { level: continueIdx + 1 })}
             className="menu-play-btn w-full"
           >
             <Icon name="play" className="menu-play-glyph w-6 h-6 shrink-0" />
-            <span className="menu-play-label">{t(locale, 'menu.play', { level: continueIdx + 1 })}</span>
+            <span className="menu-play-label">
+              {`${t(locale, 'menu.play', { level: '' }).split(/\s*[—-]\s*/)[0].trim()} · ${continueIdx + 1}`}
+              <span className="sr-only">{t(locale, 'menu.play', { level: continueIdx + 1 })}</span>
+            </span>
             <Icon name="chevronRight" className="menu-play-chevron w-6 h-6 shrink-0" />
           </button>
 
-          {/* Daily Challenge: one deterministic board per local calendar day. */}
-          <button
-            type="button"
-            onClick={() => onStartDaily()}
-            className={`menu-daily-card ${daily.playedToday ? 'is-done' : ''}`}
-          >
-            <CrownBadge />
-            <span className="menu-daily-icon" aria-hidden="true">
-              <MenuGlyph name="calendar" className="w-6 h-6" />
-            </span>
-            <span className="menu-daily-copy">
-              <span className="menu-daily-title">
-                <span>{t(locale, 'daily.title')}</span>
-                {daily.streak > 0 && (
-                  <span className="menu-streak-badge">{t(locale, 'daily.streak', { count: daily.streak })}</span>
-                )}
+          {/* Compact 3-tile mode row: Daily, Endless, Gift */}
+          <div className="grid grid-cols-3 gap-1.5">
+            <button
+              type="button"
+              onClick={() => onStartDaily()}
+              aria-label={t(locale, 'daily.title')}
+              className={`menu-tile-card is-daily ${daily.playedToday ? 'is-done' : ''}`}
+            >
+              {!daily.playedToday && <span className="menu-tile-dot" aria-hidden="true" />}
+              <span className="menu-tile-icon" aria-hidden="true">
+                <MenuGlyph name="calendar" className="w-5 h-5" />
               </span>
-              <span className="menu-daily-sub">{t(locale, 'menu.dailySub')}</span>
-            </span>
-            <span className="menu-pill-cta">
-              <span>{daily.playedToday ? t(locale, 'menu.dailyDone') : t(locale, 'menu.playNow')}</span>
-              <Icon name="chevronRight" className="w-3.5 h-3.5 shrink-0" />
-            </span>
-          </button>
+              <span className="menu-tile-label">
+                {t(locale, 'daily.title').split(' ')[0]}
+                <span className="sr-only"> {t(locale, 'daily.title')}</span>
+              </span>
+              {daily.streak > 0 && (
+                <span className="menu-tile-meta">{t(locale, 'daily.streak', { count: daily.streak })}</span>
+              )}
+            </button>
 
-          <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => onStartEndless(1)}
-              className="menu-action-card is-endless"
+              className="menu-tile-card is-endless"
             >
-              <span className="menu-action-icon" aria-hidden="true">
-                <MenuGlyph name="infinity" className="w-6 h-6" />
+              <span className="menu-tile-icon" aria-hidden="true">
+                <MenuGlyph name="infinity" className="w-5 h-5" />
               </span>
-              <span className="menu-action-copy">
-                <span className="menu-action-title">
-                  <span>{t(locale, 'menu.endless')}</span>
-                  {save.endlessBest > 0 && (
-                    <span className="menu-best-badge">{save.endlessBest}</span>
-                  )}
-                </span>
-                <span className="menu-action-sub">{t(locale, 'menu.endlessSub')}</span>
-              </span>
+              <span className="menu-tile-label">{t(locale, 'menu.endless')}</span>
+              {save.endlessBest > 0 && (
+                <span className="menu-tile-meta">{save.endlessBest}</span>
+              )}
             </button>
 
             <button
@@ -539,51 +543,39 @@ export function MenuScreen({
               onClick={onClaimGift}
               disabled={!giftStatus.available}
               aria-label={giftStatus.available ? t(locale, 'menu.freeGift') : t(locale, 'menu.giftCooldown', { time: giftCooldown })}
-              className={`menu-action-card is-gift ${giftStatus.available ? '' : 'is-cooling'}`}
+              className={`menu-tile-card is-gift ${giftStatus.available ? '' : 'is-cooling'}`}
             >
-              <span className="menu-action-icon" aria-hidden="true">
-                <MenuGlyph name="gift" className="w-6 h-6" />
+              {giftStatus.available && <span className="menu-tile-dot is-gift" aria-hidden="true" />}
+              <span className="menu-tile-icon" aria-hidden="true">
+                <MenuGlyph name="gift" className="w-5 h-5" />
               </span>
-              <span className="menu-action-copy">
-                <span className="menu-action-title">{t(locale, 'menu.freeGift')}</span>
-                <span className="menu-action-sub">
-                  {giftStatus.available ? t(locale, 'menu.giftSub') : giftCooldown}
-                </span>
-              </span>
+              <span className="menu-tile-label">{t(locale, 'menu.freeGift').split(' ').at(-1)}</span>
+              {!giftStatus.available && (
+                <span className="menu-tile-meta">{giftCooldown}</span>
+              )}
             </button>
           </div>
 
-          <button type="button" onClick={onReplayTutorial} className="menu-replay-btn w-full">
-            <span className="menu-replay-icon" aria-hidden="true">
-              <MenuGlyph name="cap" className="w-6 h-6" />
-            </span>
-            <span>{t(locale, 'menu.replayTutorial')}</span>
-            <Icon name="chevronRight" className="menu-replay-chevron w-5 h-5" />
-          </button>
-
           {/* Power-up Strip */}
           <div className="menu-power-strip">
-            <span className="menu-power-item">
+            <span className="menu-power-item" aria-label={`${t(locale, 'power.hint')}: ${save.powerups.hint}`} title={t(locale, 'power.hint')}>
               <MenuGlyph name="bulb" className="w-5 h-5 shrink-0" />
               <span className="menu-power-text">
-                <span>{t(locale, 'power.hint')}</span>
-                <strong>×{save.powerups.hint}</strong>
+                <strong>{save.powerups.hint}</strong>
               </span>
             </span>
             <span className="menu-power-divider" aria-hidden="true" />
-            <span className="menu-power-item">
+            <span className="menu-power-item" aria-label={`${t(locale, 'power.eraser')}: ${save.powerups.eraser}`} title={t(locale, 'power.eraser')}>
               <MenuGlyph name="eraser" className="w-5 h-5 shrink-0" />
               <span className="menu-power-text">
-                <span>{t(locale, 'power.eraser')}</span>
-                <strong>×{save.powerups.eraser}</strong>
+                <strong>{save.powerups.eraser}</strong>
               </span>
             </span>
             <span className="menu-power-divider" aria-hidden="true" />
-            <span className="menu-power-item">
+            <span className="menu-power-item" aria-label={`${t(locale, 'power.wand')}: ${save.powerups.wand}`} title={t(locale, 'power.wand')}>
               <MenuGlyph name="wand" className="w-5 h-5 shrink-0" />
               <span className="menu-power-text">
-                <span>{t(locale, 'power.wand')}</span>
-                <strong>×{save.powerups.wand}</strong>
+                <strong>{save.powerups.wand}</strong>
               </span>
             </span>
           </div>
@@ -591,14 +583,6 @@ export function MenuScreen({
 
         {/* Level Selector */}
         <LevelSelector save={save} onStartLevel={onStartLevel} continueIdx={continueIdx} locale={locale} />
-
-        {/* Concise Rules */}
-        <footer className="menu-tip-card">
-          <span className="menu-tip-icon" aria-hidden="true">
-            <MenuGlyph name="gamepad" className="w-6 h-6" />
-          </span>
-          <p className="menu-tip-text">{t(locale, 'app.rules')}</p>
-        </footer>
       </main>
 
       {achievementsOpen && (
@@ -630,6 +614,12 @@ export function MenuScreen({
             onToggleConsent={onToggleConsent}
             onExportSave={onExportSave}
             onDeleteCloud={onDeleteCloud}
+            authUser={authUser}
+            authBusy={authBusy}
+            firebaseReady={firebaseReady}
+            onSignInGoogle={onSignInGoogle}
+            onSignOutGoogle={onSignOutGoogle}
+            onSyncNow={onSyncNow}
           />
           <button type="button" onClick={() => setSettingsOpen(false)} className="ui-btn ui-btn-primary w-full mt-3 rounded-md py-2">
             {t(locale, 'settings.close')}

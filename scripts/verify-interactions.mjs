@@ -296,7 +296,7 @@ try {
   assert.ok(document.querySelector('[aria-label="3 hearts"]'), 'U should restore the heart lost to the last blocked tap');
   assert.equal(arrows().length, orderLevel.arrows.length, 'undo should preserve every arrow after a blocked move');
   await key('Escape');
-  const replayTutorial = [...document.querySelectorAll('button')].find(element => element.textContent === 'Replay tutorial');
+  const replayTutorial = button('Replay tutorial') || [...document.querySelectorAll('button')].find(element => element.textContent === 'Replay tutorial');
   assert.ok(replayTutorial);
   await click(replayTutorial);
   assert.match(text(), /Tutorial 1\/10/, 'the optional tutorial should be labelled as its own mode');

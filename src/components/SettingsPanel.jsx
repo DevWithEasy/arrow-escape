@@ -151,9 +151,90 @@ function PrivacyControls({ save, onToggleConsent, onExportSave, onDeleteCloud, l
   );
 }
 
+function GoogleMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0" aria-hidden="true">
+      <path fill="#4285F4" d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.5a4.7 4.7 0 0 1-2 3.1v2.6h3.2c1.9-1.8 3.1-4.3 3.1-7.6Z" />
+      <path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.4l-3.2-2.6c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.9v2.7A10 10 0 0 0 12 22Z" />
+      <path fill="#FBBC05" d="M6.2 13.7a6 6 0 0 1 0-3.4V7.6H2.9a10 10 0 0 0 0 8.8l3.3-2.7Z" />
+      <path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 2.9 7.6l3.3 2.7C7 7.8 9.3 6 12 6Z" />
+    </svg>
+  );
+}
+
+/**
+ * Optional Google Sign-In section for cross-device cloud progress sync.
+ * Renders cleanly in guest mode when Firebase is not configured.
+ */
+function AccountControls({ authUser, authBusy, firebaseReady, onSignInGoogle, onSignOutGoogle, onSyncNow, locale }) {
+  return (
+    <section className="mt-4 border-t border-line-subtle pt-4">
+      <h3 className="text-sm font-black text-ink mb-2">{t(locale, 'account.title')}</h3>
+      {authUser ? (
+        <div className="rounded-md bg-surface-sunken p-3 space-y-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {authUser.photoURL ? (
+              <img src={authUser.photoURL} alt="" className="w-9 h-9 rounded-full shrink-0 border border-line-subtle" referrerPolicy="no-referrer" />
+            ) : (
+              <span className="w-9 h-9 rounded-full bg-accent text-ink-inverse font-black text-sm flex items-center justify-center shrink-0" aria-hidden="true">
+                {(authUser.displayName || 'P').slice(0, 1).toUpperCase()}
+              </span>
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-extrabold text-ink truncate">{authUser.displayName}</p>
+              {authUser.email && <p className="text-2xs font-semibold text-ink-muted truncate">{authUser.email}</p>}
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={authBusy}
+              onClick={onSyncNow}
+              className="ui-btn flex-1 rounded-md bg-accent text-ink-inverse text-xs font-extrabold py-2 disabled:opacity-60"
+            >
+              {t(locale, 'account.syncNow')}
+            </button>
+            <button
+              type="button"
+              disabled={authBusy}
+              onClick={onSignOutGoogle}
+              className="ui-btn flex-1 rounded-md bg-surface-raised border border-line-subtle text-ink text-xs font-extrabold py-2 disabled:opacity-60"
+            >
+              {t(locale, 'account.signOut')}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          <button
+            type="button"
+            disabled={!firebaseReady || authBusy}
+            onClick={onSignInGoogle}
+            className="ui-btn w-full rounded-md bg-surface-raised border border-line-subtle text-ink font-extrabold py-2.5 px-3 gap-2 justify-center disabled:opacity-60"
+          >
+            <GoogleMark />
+            <span>{authBusy ? t(locale, 'account.signingIn') : t(locale, 'account.signInGoogle')}</span>
+          </button>
+          {!firebaseReady && (
+            <p className="text-2xs leading-relaxed font-semibold text-ink-faint">
+              {t(locale, 'account.notConfigured')}
+            </p>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function SettingsPanel({
   save,
   locale: localeProp,
+  authUser = null,
+  authBusy = false,
+  firebaseReady = false,
+  onSignInGoogle,
+  onSignOutGoogle,
+  onSyncNow,
   onSetLocale,
   onToggleConsent,
   onExportSave,
@@ -199,6 +280,15 @@ export function SettingsPanel({
       <p className="text-2xs leading-relaxed font-semibold text-ink-faint mt-3">
         {t(locale, 'settings.shortcuts')}
       </p>
+      <AccountControls
+        authUser={authUser}
+        authBusy={authBusy}
+        firebaseReady={firebaseReady}
+        onSignInGoogle={onSignInGoogle}
+        onSignOutGoogle={onSignOutGoogle}
+        onSyncNow={onSyncNow}
+        locale={locale}
+      />
       <PrivacyControls
         save={save}
         locale={locale}

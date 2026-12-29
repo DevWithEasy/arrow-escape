@@ -72,10 +72,9 @@ export function LevelSelector({ save, onStartLevel, continueIdx = 0, locale: loc
           <LevelsGlyph />
           <span>{t(locale, 'menu.levels')}</span>
         </h2>
-        <span className="menu-stars-pill">
+        <span className="sr-only">
           {t(locale, 'menu.totalStars')}
-          <strong>{totalStars} / {LEVELS.length * 3}</strong>
-          <span className="menu-stars-star" aria-hidden="true">★</span>
+          {totalStars} / {LEVELS.length * 3}
         </span>
       </div>
       <div
@@ -107,20 +106,6 @@ export function LevelSelector({ save, onStartLevel, continueIdx = 0, locale: loc
             </button>
           );
         })}
-      </div>
-      {/* Chapter context for the visible range — keeps the 20-level tabs but
-          tells the player which named chapter they are browsing. */}
-      <div className="menu-chapters">
-        {visibleChapters.map(ch => (
-          <span key={ch.id} className="menu-chapter-badge">
-            <ChapterLeaf />
-            <span>
-              {ch.id === 'tutorial' ? t(locale, 'chapter.tutorialBadge') : t(locale, 'chapter.badge', { number: CHAPTERS.indexOf(ch) - 1 })}
-              {' · '}
-              {t(locale, `chapter.${ch.id}`)}
-            </span>
-          </span>
-        ))}
       </div>
       <div
         id="tier-panel"

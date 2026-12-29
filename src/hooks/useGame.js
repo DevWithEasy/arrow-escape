@@ -15,7 +15,8 @@ import { normaliseLocale, t } from '../game/i18n.js';
 import { bucketDuration, bucketMoves, clearQueue, configureAnalytics, flush, hydrateQueue, track } from '../game/analytics.js';
 import { clearCrashQueue, configureCrashReporting, flushCrashes, hydrateCrashQueue, reportCrash } from '../game/crash.js';
 import { hasConsent, setConsent } from '../game/consent.js';
-import { configureCloud, deleteCloudData as removeCloudData, downloadSave, exportSave as serialiseSave, transferGuestSave, uploadSave } from '../game/cloud.js';
+import { configureCloud, deleteCloudData as removeCloudData, downloadSave, exportSave as serialiseSave, mergeSaves, transferGuestSave, uploadSave } from '../game/cloud.js';
+import { deleteRemoteSave, isFirebaseConfigured, loadRemoteSave, signInWithGoogle as firebaseSignInWithGoogle, signOutGoogle as firebaseSignOutGoogle, subscribeAuthState, writeRemoteSave } from '../game/firebase.js';
 import { recordLevelResult, starsForRun } from '../game/progression.js';
 import { haptic } from '../game/haptics.js';
 import { useRunTimers } from './useRunTimers.js';
@@ -67,6 +68,10 @@ export function useGame() {
   const [canUndo, setCanUndo] = useState(false);
   const [runId, setRunId] = useState(0);
   const [clock, setClock] = useState(() => Date.now());
+  const [authUser, setAuthUser] = useState(null);
+  const [authBusy, setAuthBusy] = useState(false);
+  const firebaseReady = isFirebaseConfigured();
+  const hasSyncedOnceRef = useRef(false);
 
   const arrowsRef = useRef(arrows); arrowsRef.current = arrows;
   const heartsRef = useRef(hearts); heartsRef.current = hearts;
@@ -893,9 +898,104 @@ export function useGame() {
 
   /** Delete the cloud record. Local progress is deliberately left alone. */
   async function deleteCloudBackup() {
+    if (authUser?.uid && firebaseReady) {
+      const result = await deleteRemoteSave(authUser.uid);
+      showToast(t(localeRef.current, result.ok ? 'toast.cloudDeleted' : 'toast.cloudUnavailable'));
+      return result.ok;
+    }
     const ok = await removeCloudData(saveRef.current);
     showToast(t(localeRef.current, ok ? 'toast.cloudDeleted' : 'toast.cloudUnavailable'));
     return ok;
+  }
+
+  /** Monotonically merge local + Firestore save so progress is never lost. */
+  const syncWithCloud = useCallback(async (user, silent = false) => {
+    if (!user?.uid || !firebaseReady) return false;
+    const remote = await loadRemoteSave(user.uid);
+    if (!remote.ok) {
+      if (!silent) showToast(t(localeRef.current, 'toast.syncFailed'));
+      return false;
+    }
+    const merged = remote.save ? mergeSaves(saveRef.current, remote.save) : saveRef.current;
+    saveRef.current = merged;
+    setSave(merged);
+    persistSave(merged);
+    const written = await writeRemoteSave(user.uid, merged);
+    if (!written.ok) {
+      if (!silent) showToast(t(localeRef.current, 'toast.syncFailed'));
+      return false;
+    }
+    hasSyncedOnceRef.current = true;
+    if (!silent) showToast(t(localeRef.current, 'toast.synced'));
+    return true;
+  }, [firebaseReady]);
+
+  // Automatically back up progress to Firestore whenever save updates while
+  // signed in, after the initial sign-in merge has completed. Debounced to keep
+  // writes cheap during rapid taps or power-up changes.
+  useEffect(() => {
+    if (!authUser?.uid || !firebaseReady || !hasSyncedOnceRef.current) return undefined;
+    const timer = setTimeout(() => {
+      void writeRemoteSave(authUser.uid, saveRef.current);
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [save, authUser, firebaseReady]);
+
+  useEffect(() => {
+    if (!firebaseReady) return undefined;
+    let active = true;
+    let unsubscribe = () => {};
+    subscribeAuthState(user => {
+      if (!active) return;
+      setAuthUser(user);
+      if (user) void syncWithCloud(user, true);
+    }).then(fn => {
+      if (active) unsubscribe = fn;
+      else fn?.();
+    }).catch(() => {});
+    return () => { active = false; unsubscribe?.(); };
+  }, [firebaseReady, syncWithCloud]);
+
+  async function signInGoogle() {
+    if (!firebaseReady || authBusy) return false;
+    setAuthBusy(true);
+    try {
+      const result = await firebaseSignInWithGoogle();
+      if (!result.ok || !result.user) {
+        showToast(t(localeRef.current, 'toast.signInFailed'));
+        return false;
+      }
+      setAuthUser(result.user);
+      await syncWithCloud(result.user, true);
+      showToast(t(localeRef.current, 'toast.signedIn', { name: result.user.displayName }));
+      return true;
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function signOutGoogle() {
+    if (authBusy) return false;
+    setAuthBusy(true);
+    try {
+      await firebaseSignOutGoogle();
+      hasSyncedOnceRef.current = false;
+      setAuthUser(null);
+      showToast(t(localeRef.current, 'toast.signedOut'));
+      return true;
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function syncNow() {
+    if (!authUser || authBusy) return false;
+    setAuthBusy(true);
+    try {
+      return await syncWithCloud(authUser, false);
+    } finally {
+      setAuthBusy(false);
+    }
   }
 
   const today = dailyDate();
@@ -928,6 +1028,12 @@ export function useGame() {
     onToggleConsent: toggleConsent,
     onExportSave: exportSaveToFile,
     onDeleteCloud: deleteCloudBackup,
+    authUser,
+    authBusy,
+    firebaseReady,
+    onSignInGoogle: signInGoogle,
+    onSignOutGoogle: signOutGoogle,
+    onSyncNow: syncNow,
     dailyInfo,
     unlocked: unlockedList,
     newlyUnlocked,

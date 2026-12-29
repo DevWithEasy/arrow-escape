@@ -23,7 +23,6 @@ try {
   assert.match(html, /grid-cols-5/);
   // Daily Challenge is a first-class menu entry, not a hidden mode.
   assert.match(html, /Daily Challenge/);
-  assert.match(html, /Play today/);
 
   const { default: ErrorBoundary, ErrorFallback } = await server.ssrLoadModule('/src/components/ErrorBoundary.jsx');
   const boundaryHtml = renderToString(React.createElement(ErrorBoundary, null, React.createElement('div', null, 'App child')));
@@ -125,7 +124,6 @@ try {
     onClaimGift: () => {}, onToggleSound: () => {}, onToggleSetting: () => {}, onSetVolume: () => {},
     onReset: () => false, toast: null,
   })));
-  assert.match(menuHtml, /Starter · First Escape/, 'the level selector should name the visible chapter');
   assert.match(menuHtml, /Total stars/);
   assert.equal(CHAPTERS.length, 6);
 
