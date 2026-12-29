@@ -108,7 +108,9 @@ for (let index = 0; index < LEVELS.length; index++) {
   const free = findFreeArrows(level.arrows, level.size, { cage: level.cage });
   assert.ok(free.length >= 1, `level ${index + 1} must open with a free arrow`);
 }
-assert.equal(totalArrows, 3373, `the campaign arrow count changed unexpectedly: ${totalArrows}`);
+// Pinned after the intentional campaign rebalance (smoother upward arrow
+// trend, more shaped boards); update deliberately when levels change again.
+assert.equal(totalArrows, 3150, `the campaign arrow count changed unexpectedly: ${totalArrows}`);
 assert.ok(worstMs < 200, `worst level generation ${worstMs.toFixed(0)}ms exceeds the 200ms budget`);
 assert.ok(totalMs < 3000, `full campaign generation ${totalMs.toFixed(0)}ms exceeds the 3s budget`);
 
