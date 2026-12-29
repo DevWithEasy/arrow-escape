@@ -200,7 +200,7 @@ export function useGame() {
     fitScreen, zoomCenter, zoomPercent, isZoomedIn,
     onPointerDown, onPointerMove, onPointerUp,
     resetGestures, resetFit, suppressClickRef,
-  } = useBoardView({ screen, isGenerating, runId, boardPx, modal, inputLockedRef, schedule });
+  } = useBoardView({ screen, isGenerating, runId, boardPx, modal, inputLockedRef });
 
   const announce = useCallback((text, options = {}) => {
     if (!text) return;
@@ -625,7 +625,13 @@ export function useGame() {
   }
 
   function onArrowClick(arrow) {
-    if (suppressClickRef.current || modal || inputLockedRef.current) return;
+    // Consume the suppression rather than testing it: the flag belongs to one
+    // gesture's synthetic click, and leaving it set would swallow the next tap.
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
+    if (modal || inputLockedRef.current) return;
     if (!arrowsRef.current.some(a => a.id === arrow.id)) return;
     dismissCoach();
     if (eraserMode) {

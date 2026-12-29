@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { boot, startLevel, arrows, readSave } from './helpers.js';
+import { boot, startLevel, arrows, readSave, UNLOCKED_SAVE } from './helpers.js';
 
 test.describe('navigation, pause and persistence', () => {
   test('pause and resume preserve the board', async ({ page }) => {
     await startLevel(page, 3);
     const count = await arrows(page).count();
-    await page.keyboard.press('Escape');
+    // Escape leaves the level for the menu; pausing is the Pause control.
+    await page.getByRole('button', { name: 'Pause' }).click();
 
     const dialog = page.getByRole('dialog');
     await expect(dialog).toContainText('Paused');
@@ -19,7 +20,7 @@ test.describe('navigation, pause and persistence', () => {
 
   test('shortcuts do not fire behind a modal', async ({ page }) => {
     await startLevel(page, 4);
-    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Pause' }).click();
     await expect(page.getByRole('dialog')).toContainText('Paused');
     const before = await page.locator('[data-feedback="hint"]').count();
     await page.keyboard.press('h');
@@ -61,10 +62,13 @@ test.describe('navigation, pause and persistence', () => {
   });
 
   test('Replay tutorial restores coaching from the menu', async ({ page }) => {
-    await startLevel(page, 0);
+    // UNLOCKED_SAVE marks the tutorial as completed, which suppresses the coach
+    // mark; seed a save that still owes the tutorial.
+    await startLevel(page, 0, { ...UNLOCKED_SAVE, tutorial: { completed: false, dismissedStep: null } });
     await page.locator('[data-coach]').getByRole('button', { name: 'Got it' }).click();
     await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: 'Menu' }).click();
+    // Escape returns straight to the menu; the menu is the destination, not a
+    // button to press on the way there.
     await expect(page.getByRole('button', { name: 'Replay tutorial' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Replay tutorial' }).click();
@@ -73,15 +77,17 @@ test.describe('navigation, pause and persistence', () => {
   });
 
   test('relaxed mode keeps hearts and caps the star rating', async ({ page }) => {
-    await boot(page);
+    // A fresh save unlocks only Level 1, so the save must be seeded.
+    await boot(page, UNLOCKED_SAVE);
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByRole('switch', { name: 'Relaxed / Practice' }).click();
     await expect(page.getByRole('switch', { name: 'Relaxed / Practice' })).toHaveAttribute('aria-checked', 'true');
     await page.getByRole('button', { name: 'Close settings' }).click();
 
     // Level 2's first arrow is blocked; in relaxed mode that must not cost a heart.
-    await page.getByRole('button', { name: 'Levels 1 to 20' }).click();
-    await page.getByRole('button', { name: 'Level 2' }).click();
+    await page.getByRole('tab', { name: 'Levels 1 to 20' }).click();
+    // `name` matches substrings by default, so 'Level 2' also matches 'Level 20'.
+    await page.getByRole('button', { name: 'Level 2', exact: true }).click();
     await page.waitForSelector('g[aria-label^="Arrow pointing"]');
     await expect(page.locator('[aria-label="3 hearts"]')).toBeVisible();
     await arrows(page).first().click({ force: true });

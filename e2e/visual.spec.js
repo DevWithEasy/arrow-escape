@@ -33,28 +33,40 @@ test('high contrast mode restyles the board and chrome', async ({ page }) => {
   await page.getByRole('switch', { name: 'High contrast' }).click();
   await page.getByRole('button', { name: 'Close settings' }).click();
 
-  const ink = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ink-strong').trim());
-  expect(ink).toBe('#000000');
+  // `.high-contrast` is applied to the screen wrapper rather than to <html>, so
+  // the token is read from the wrapper itself.
+  const ink = await page.evaluate(() => {
+    const wrapper = document.querySelector('.high-contrast');
+    return wrapper ? getComputedStyle(wrapper).getPropertyValue('--ink-strong').trim() : '';
+  });
+  // Custom properties keep the author's shorthand, so normalise before comparing.
+  const expand = hex => (hex.length === 4 ? `#${[...hex.slice(1)].map(c => c + c).join('')}` : hex);
+  expect(expand(ink.toLowerCase())).toBe('#000000');
 
   await page.getByRole('button', { name: /Play — Level 1/ }).click();
   await page.waitForSelector('[data-board]');
   await page.screenshot({ path: `${SHOTS}/game-high-contrast.png` });
 });
 
+// The board paints its dot grid over the chapter gradient, so the theme is read
+// from the custom property the board consumes rather than from `backgroundImage`.
+const chapterBg = page => page.locator('[data-board]')
+  .evaluate(el => getComputedStyle(el).getPropertyValue('--chapter-bg').trim());
+
 test('chapter themes change the board background', async ({ page }) => {
   await startLevel(page, 0); // Tutorial chapter
-  const tutorialBg = await page.locator('[data-board]').evaluate(el => getComputedStyle(el).backgroundImage);
+  const tutorialBg = await chapterBg(page);
   expect(tutorialBg).toContain('gradient');
   await page.screenshot({ path: `${SHOTS}/chapter-tutorial.png` });
 
   await startLevel(page, 40); // River chapter
-  const riverBg = await page.locator('[data-board]').evaluate(el => getComputedStyle(el).backgroundImage);
+  const riverBg = await chapterBg(page);
   expect(riverBg).toContain('gradient');
   expect(riverBg).not.toBe(tutorialBg);
   await page.screenshot({ path: `${SHOTS}/chapter-river.png` });
 
   await startLevel(page, 99); // Legend chapter (dark)
-  const legendBg = await page.locator('[data-board]').evaluate(el => getComputedStyle(el).backgroundImage);
+  const legendBg = await chapterBg(page);
   expect(legendBg).not.toBe(riverBg);
   await page.screenshot({ path: `${SHOTS}/chapter-legend.png` });
 });

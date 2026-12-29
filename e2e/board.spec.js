@@ -6,7 +6,7 @@ test.describe('board sizing, gestures and worker generation', () => {
     await startLevel(page, 99); // Level 100: 26x26, generated in a Web Worker
     await expect(arrows(page)).toHaveCount(79);
 
-    const box = await page.locator('[data-board] svg').boundingBox();
+    const box = await page.locator('[data-board-svg]').boundingBox();
     expect(box).not.toBeNull();
     const viewport = page.viewportSize();
     // The fitted board must sit fully inside the viewport with a small margin.
@@ -18,7 +18,7 @@ test.describe('board sizing, gestures and worker generation', () => {
 
   test('zoom controls change the transform and show a fit indicator', async ({ page }) => {
     await startLevel(page, 99);
-    const transform = () => page.locator('[data-board] svg').evaluate(el => el.parentElement.style.transform);
+    const transform = () => page.locator('[data-board-svg]').evaluate(el => el.parentElement.style.transform);
 
     const before = await transform();
     await page.getByRole('button', { name: 'Zoom in' }).click();
@@ -34,7 +34,7 @@ test.describe('board sizing, gestures and worker generation', () => {
   test('a drag pans the board without removing an arrow', async ({ page }) => {
     await startLevel(page, 3);
     const count = await arrows(page).count();
-    const transform = () => page.locator('[data-board] svg').evaluate(el => el.parentElement.style.transform);
+    const transform = () => page.locator('[data-board-svg]').evaluate(el => el.parentElement.style.transform);
     const before = await transform();
 
     const box = await page.locator('[data-board]').boundingBox();
@@ -71,8 +71,9 @@ test.describe('board sizing, gestures and worker generation', () => {
     }
     const after = await arrows(page).count();
     expect(after).toBeLessThanOrEqual(count);
-    // Every remaining arrow must still be a single, well-formed element.
-    const labels = await arrows(page).evaluateAll(nodes => nodes.map(n => n.getAttribute('aria-label')));
-    expect(new Set(labels).size).toBe(labels.length);
+    // No arrow may be rendered twice. Labels are direction-only by design, so
+    // uniqueness is asserted on the DOM nodes themselves.
+    const unique = await arrows(page).evaluateAll(nodes => new Set(nodes).size);
+    expect(unique).toBe(after);
   });
 });

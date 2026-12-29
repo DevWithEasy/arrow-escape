@@ -119,7 +119,7 @@ export function MenuScreen({
             type="button"
             onClick={onToggleSound}
             aria-label={save.sound ? t(locale, 'menu.soundOn') : t(locale, 'menu.soundOff')}
-            className="ui-icon-btn !w-10 !h-10"
+            className="ui-icon-btn"
           >
             <Icon name={save.sound ? 'soundOn' : 'soundOff'} className="w-4 h-4" />
           </button>
@@ -127,7 +127,7 @@ export function MenuScreen({
             type="button"
             onClick={() => setAchievementsOpen(true)}
             aria-label={t(locale, 'menu.achievements')}
-            className="ui-icon-btn !w-10 !h-10"
+            className="ui-icon-btn"
           >
             <Icon name="trophy" className="w-4 h-4" />
           </button>
@@ -135,7 +135,7 @@ export function MenuScreen({
             type="button"
             onClick={() => setSettingsOpen(true)}
             aria-label={t(locale, 'menu.settings')}
-            className="ui-icon-btn !w-10 !h-10"
+            className="ui-icon-btn"
           >
             <Icon name="gear" className="w-4 h-4" />
           </button>
@@ -143,7 +143,7 @@ export function MenuScreen({
             type="button"
             onClick={onReset}
             aria-label={t(locale, 'menu.resetProgress')}
-            className="ui-icon-btn !w-10 !h-10 hover:!text-danger hover:!border-danger"
+            className="ui-icon-btn hover:!text-danger hover:!border-danger"
           >
             <Icon name="restart" className="w-4 h-4" />
           </button>
