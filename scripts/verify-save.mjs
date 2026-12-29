@@ -30,6 +30,7 @@ assert.equal(fresh.haptics, true);
 assert.equal(fresh.highContrast, false);
 assert.equal(fresh.relaxed, false);
 assert.equal(fresh.coachSeen, false);
+assert.deepEqual(fresh.tutorial, { completed: false, dismissedStep: null });
 assert.deepEqual(fresh.powerups, { hint: 5, eraser: 3, wand: 3 });
 assert.notEqual(fresh.powerups, createDefaultSave().powerups, 'default saves must not share powerup objects');
 
@@ -63,6 +64,8 @@ assert.equal(migrated.haptics, false);
 assert.equal(migrated.highContrast, true);
 assert.equal(migrated.relaxed, true);
 assert.equal(migrated.coachSeen, true);
+assert.equal(migrated.tutorial.completed, true, 'legacy coachSeen should skip forced tutorial replay');
+assert.equal(migrated.tutorial.dismissedStep, null);
 assert.equal(migrated.endlessBest, 4);
 assert.deepEqual(migrated.bestScores, { 'level-0': 120 });
 assert.equal(migrated.lastGiftAt, 123);

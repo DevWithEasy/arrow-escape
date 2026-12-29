@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#4338ca" />
+<meta name="robots" content="index, follow" />
+<title>Privacy Policy — Arrow Escape</title>
+<meta name="description" content="What Arrow Escape collects, what it never collects, and how consent works." />
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+<link rel="stylesheet" href="legal.css" />
+</head>
+<body>
+<main class="legal">
+<a class="legal-back" href="./">← Back to Arrow Escape</a>
+<h1>Privacy Policy</h1>
+<p>Arrow Escape is a single-player puzzle. It is designed so that the game works completely without an account, a server, a network connection, or any data leaving the device.</p>
+<p>This document describes what the app actually does, in the same terms the code uses. Every claim here is enforced by a module under <code>src/game/</code> and checked by <code>scripts/verify-privacy.mjs</code> and <code>scripts/verify-cloud.mjs</code>.</p>
+<hr />
+<h2>1. The guest-first model</h2>
+<table>
+<thead><tr><th></th><th>Without an account</th><th>With an account</th></tr></thead>
+<tbody>
+<tr><td>Play the campaign</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Daily Challenge</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Achievements</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Save progress</td><td>Yes, on this device</td><td>Yes, backed up</td></tr>
+<tr><td>Send analytics</td><td><strong>No</strong></td><td>Only if granted</td></tr>
+<tr><td>Send crash reports</td><td><strong>No</strong></td><td>Only if granted</td></tr>
+<tr><td>Work offline</td><td>Yes</td><td>Yes</td></tr>
+</tbody>
+</table>
+<p>A fresh install grants <strong>nothing</strong>. There is no default-on telemetry, no &quot;anonymous by default&quot; carve-out, and no separate cookie banner that has to be dismissed before the game becomes playable.</p>
+<h2>2. What is never collected</h2>
+<p>Under no circumstances, for any purpose, with or without consent:</p>
+<ul>
+<li>name</li>
+<li>email address</li>
+<li>phone number</li>
+<li>postal address</li>
+<li>precise location</li>
+<li>approximate location</li>
+<li>advertising identifier</li>
+<li>device serial number</li>
+<li>ip address</li>
+<li>contacts</li>
+<li>photos</li>
+<li>microphone</li>
+<li>camera</li>
+<li>The contents of the save file (stars, scores, power-ups, language, daily</li>
+</ul>
+<p>history) in any telemetry payload</p>
+<ul>
+<li>Any free-form text a player could type</li>
+</ul>
+<p>The machine-checkable version of this list lives in <code>src/game/consent.js</code> → <code>DATA_INVENTORY.never</code>, and the test suite asserts it.</p>
+<h2>3. What may be collected, and when</h2>
+<h3>3.1 Gameplay analytics — purpose <code>analytics</code></h3>
+<p>Off by default. When granted, the app queues coarse events and sends them only if a transport is configured.</p>
+<table>
+<thead><tr><th>Event</th><th>Props</th></tr></thead>
+<tbody>
+<tr><td><code>session_start</code> / <code>session_end</code></td><td>locale, duration bucket</td></tr>
+<tr><td><code>tutorial_start</code> / <code>tutorial_step</code> / <code>tutorial_complete</code></td><td>step, duration bucket</td></tr>
+<tr><td><code>level_start</code></td><td>level index, mode</td></tr>
+<tr><td><code>level_clear</code></td><td>level index, mode, stars, move bucket, hearts, power-ups used, duration bucket</td></tr>
+<tr><td><code>level_fail</code></td><td>level index, mode, hearts, duration bucket</td></tr>
+<tr><td><code>powerup_use</code></td><td>power-up id, level index</td></tr>
+<tr><td><code>daily_start</code> / <code>daily_clear</code></td><td>stars, move bucket, duration bucket</td></tr>
+<tr><td><code>achievement_unlocked</code></td><td>achievement id</td></tr>
+<tr><td><code>language_changed</code></td><td>locale</td></tr>
+</tbody>
+</table>
+<p>Rules enforced in code:</p>
+<ul>
+<li><strong>Allowlisted schema.</strong> An event name or prop that is not in</li>
+</ul>
+<p><code>EVENT_SCHEMA</code> is dropped at the boundary. A future caller cannot accidentally ship a player name.</p>
+<ul>
+<li><strong>No free text.</strong> Every prop is a non-negative integer, a small enum</li>
+</ul>
+<p>(<code>levels</code> / <code>endless</code> / <code>daily</code>, <code>hint</code> / <code>eraser</code> / <code>wand</code> / <code>guide</code>, <code>en</code> / <code>bn</code>) or a bucket string.</p>
+<ul>
+<li><strong>Buckets, not measurements.</strong> Move counts become <code>0-19</code> … <code>100+</code>;</li>
+</ul>
+<p>durations become <code>&lt;30s</code> … <code>10m+</code>. Enough to see a difficulty cliff, not enough to fingerprint a session.</p>
+<ul>
+<li><strong>Bounded queue.</strong> At most 200 events are held, in memory and in</li>
+</ul>
+<p><code>localStorage</code> under <code>arrow-escape-analytics-v1</code>. A queue that is never flushed is discarded.</p>
+<ul>
+<li><strong>No network in the module.</strong> <code>analytics.js</code> contains no <code>fetch</code>, no</li>
+</ul>
+<p><code>XMLHttpRequest</code> and no hard-coded endpoint. The transport is injected by the host and is <code>null</code> in the shipped build.</p>
+<h3>3.2 Crash reports — purpose <code>crash</code></h3>
+<p>Off by default. When granted and the React error boundary trips, one report is queued per error.</p>
+<p>A report contains:</p>
+<ul>
+<li>a scrubbed error message (max 200 characters)</li>
+<li>the error name</li>
+<li>up to 8 <strong>function names</strong> from the stack</li>
+<li>an allowlisted context: component name, screen, mode, level index</li>
+</ul>
+<p>A report never contains:</p>
+<ul>
+<li>anything from the save file</li>
+<li>file paths, line numbers or source URLs from the stack</li>
+<li>URLs, email addresses, digit runs of 7+ characters, API-key-shaped tokens or</li>
+</ul>
+<p>hex blobs of 16+ characters — all replaced with <code>[url]</code>, <code>[email]</code>, <code>[number]</code>, <code>[token]</code>, <code>[hex]</code> before the text is kept</p>
+<ul>
+<li>any context key outside <code>CONTEXT_KEYS</code></li>
+</ul>
+<p>The queue holds at most 25 reports and is stored under <code>arrow-escape-crash-v1</code>. Reporting is wrapped so that a failure inside the reporter can never mask the original error.</p>
+<h3>3.3 Cloud backup — purpose <code>cloud</code></h3>
+<p>Off by default. When granted and a backend is configured, the save is uploaded and reconciled.</p>
+<ul>
+<li><strong>The payload is the save object only.</strong> No account data beyond an identifier</li>
+</ul>
+<p>chosen by the provider.</p>
+<ul>
+<li><strong>Conflicts are resolved by monotonic merge.</strong> Every progress field resolves</li>
+</ul>
+<p>to the value representing the most progress: <code>unlocked</code>, <code>lastPlayed</code>, <code>endlessBest</code>, <code>lastGiftAt</code> and the power-up counts take the maximum; <code>stars</code>, <code>bestScores</code>, the daily history and the achievement counters merge per key; <code>tutorial.completed</code> is true if either side is true. A clock skew, a restored old phone or a hand-edited save can therefore never delete a level the player already cleared.</p>
+<ul>
+<li><strong>Preferences are device-local.</strong> Sound, volumes, monochrome, high contrast,</li>
+</ul>
+<p>relaxed mode and language follow the device in front of the player, because a phone and a desktop legitimately want different settings.</p>
+<ul>
+<li><strong>Consent is the intersection.</strong> A purpose is granted only when both the</li>
+</ul>
+<p>local and the remote save grant it, so a revoke on any device propagates and a freshly installed device never silently re-enables tracking the player switched off.</p>
+<ul>
+<li><strong>Remote payloads are validated</strong> before use: object shape, integer version</li>
+</ul>
+<p>not newer than the client, a 256 KiB size ceiling, and rejection of anything unserialisable. An invalid remote is refused, never adopted.</p>
+<ul>
+<li><strong>No backend, no sync.</strong> With no backend configured every function is a</li>
+</ul>
+<p>no-op and the local save is untouched.</p>
+<h2>4. Consent</h2>
+<p>Three independent purposes, each a switch in <strong>Settings → Privacy</strong>:</p>
+<table>
+<thead><tr><th>Purpose</th><th>Default</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td>Gameplay analytics</td><td>Off</td><td>Queues coarse gameplay events</td></tr>
+<tr><td>Crash reports</td><td>Off</td><td>Queues anonymised error reports</td></tr>
+<tr><td>Cloud backup</td><td>Off</td><td>Enables save backup/restore</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Consent is stored on the save itself (<code>save.consent</code>), so it is local,</li>
+</ul>
+<p>portable and included in an export.</p>
+<ul>
+<li>Only a literal <code>true</code> counts as permission. A malformed, unknown or missing</li>
+</ul>
+<p>value is treated as withheld.</p>
+<ul>
+<li>Revoking is immediate: the matching queue is dropped in the same tick, so a</li>
+</ul>
+<p>purpose the player just switched off cannot be flushed afterwards.</p>
+<ul>
+<li>Granting a purpose flushes whatever was already queued.</li>
+<li>There is no dark pattern: the switches are plain toggles with a one-line</li>
+</ul>
+<p>description of what each one sends.</p>
+<h2>5. Retention</h2>
+<table>
+<thead><tr><th>Data</th><th>Where</th><th>Retention</th></tr></thead>
+<tbody>
+<tr><td>Save</td><td><code>localStorage</code> (<code>arrow-escape-save-v1</code>)</td><td>Until the player resets progress or clears site data</td></tr>
+<tr><td>Analytics queue</td><td><code>localStorage</code> (<code>arrow-escape-analytics-v1</code>)</td><td>Until flushed, or cleared on revoke; capped at 200 events</td></tr>
+<tr><td>Crash queue</td><td><code>localStorage</code> (<code>arrow-escape-crash-v1</code>)</td><td>Until flushed, or cleared on revoke; capped at 25 reports</td></tr>
+</tbody>
+</table>
+<p>Server-side retention is a property of the host that injects the transports, not of this repository. The recommended maximum for both queues is <strong>90 days</strong>, after which they should be deleted; the payloads are thin enough that a longer period buys nothing.</p>
+<h2>6. Technology used</h2>
+<table>
+<thead><tr><th>Technology</th><th>Purpose</th><th>Privacy property</th></tr></thead>
+<tbody>
+<tr><td><code>localStorage</code></td><td>Save, consent, telemetry queues</td><td>Never leaves the device</td></tr>
+<tr><td>Web Audio API</td><td>Procedural sound and music</td><td>No media files, no network</td></tr>
+<tr><td>Web Share API / Clipboard API</td><td>Sharing a result</td><td>User-initiated, local hand-off, no server</td></tr>
+<tr><td>Web Worker</td><td>Off-main-thread level generation</td><td>Local computation only</td></tr>
+<tr><td>Service Worker (Workbox)</td><td>Offline caching of app assets</td><td>Precaches the build; no user data</td></tr>
+<tr><td>Optional injected transport</td><td>Analytics, crash reports, cloud save</td><td><strong>Not present in the shipped build</strong></td></tr>
+</tbody>
+</table>
+<p>There are no advertising SDKs, no third-party analytics scripts, no social login buttons, no fingerprinting, and no cookies.</p>
+<h2>7. Player rights</h2>
+<ul>
+<li><strong>Access</strong> — the whole save is readable and exportable from</li>
+</ul>
+<p><strong>Settings → Export save</strong>, which produces a JSON file the player owns.</p>
+<ul>
+<li><strong>Portability</strong> — the export can be imported into another install.</li>
+<li><strong>Deletion</strong> — <strong>Settings → Delete cloud backup</strong> removes the server record.</li>
+</ul>
+<p>It deliberately does not touch local progress; resetting progress is a separate, explicit action.</p>
+<ul>
+<li><strong>Withdrawal of consent</strong> — each purpose is revocable at any time, with</li>
+</ul>
+<p>immediate effect on new collection.</p>
+<h2>8. Children</h2>
+<p>The game contains no chat, no user-generated content, no purchases and no personal-data collection by default. It is suitable for a general audience without an account.</p>
+<h2>9. Changes</h2>
+<p>If a change adds a new event, a new prop or a new purpose, the schema in <code>src/game/analytics.js</code>, the inventory in <code>src/game/consent.js</code> and this document must change in the same commit — <code>scripts/verify-privacy.mjs</code> fails the build if the code and the policy drift apart.</p>
+<hr />
+<p><em>Questions about this policy should be directed to the app's publisher. This document describes the behaviour of the code in this repository; a deployment that injects a transport is responsible for the server-side retention and access controls described in section 5.</em></p>
+<footer class="legal-footer">
+<p>This page is generated from the repository's Markdown source, so it always
+matches the code. Source: <a href="https://github.com/DevWithEasy/arrow-escape">DevWithEasy/arrow-escape</a>.</p>
+</footer>
+</main>
+</body>
+</html>

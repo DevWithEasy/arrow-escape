@@ -35,3 +35,9 @@ lerna-debug.log*
 # OS files
 .DS_Store
 Thumbs.db
+
+# Playwright / browser test artefacts
+test-results/
+playwright-report/
+blob-report/
+.playwright/

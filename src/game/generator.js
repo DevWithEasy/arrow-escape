@@ -443,7 +443,7 @@ function createFallbackLevel({ size, shape, activeCells, cage, target, seed }) {
   };
 }
 
-export function generateLevel({ size, shape = 'rect', target = 10, seed = 1, handcrafted = null, difficulty = 0 }) {
+export function generateLevel({ size, shape = 'rect', target = 10, seed = 1, handcrafted = null, difficulty = 0, allowEraser = false }) {
   const { active, cells: activeCells, cage } = getMask(shape, size);
 
   if (handcrafted) {
@@ -454,10 +454,25 @@ export function generateLevel({ size, shape = 'rect', target = 10, seed = 1, han
       color: PALETTE[i % PALETTE.length],
     }));
     const level = { size, shape, arrows, cage, activeCells };
-    const validation = validateLevel(level);
+    let validation = validateLevel(level);
+    let eraserRequired = false;
+    // A handcrafted tutorial may deliberately require one Eraser use. Geometry
+    // and IDs must still be valid; only the ordinary no-power-up peel may fail.
+    if (!validation.valid && allowEraser && validation.errors.length === 1 && validation.errors[0] === 'Level is not solvable') {
+      for (const arrow of arrows) {
+        const remaining = arrows.filter(candidate => candidate.id !== arrow.id);
+        const check = solvePeel(remaining, size, { cage });
+        if (check.solvable) {
+          validation = { valid: true, solution: [arrow.id, ...check.order] };
+          eraserRequired = true;
+          break;
+        }
+      }
+    }
     return {
       ...level, solvable: validation.valid, solution: validation.solution,
       generationStatus: validation.valid ? 'handcrafted' : 'invalid',
+      eraserRequired,
       requestedTarget: target, actualTarget: arrows.length,
     };
   }

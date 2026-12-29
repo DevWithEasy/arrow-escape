@@ -72,7 +72,7 @@ export const ArrowShape = React.memo(function ArrowShape({ arrow, color, onSelec
     >
       <path d={g.d} fill="none" stroke={color} strokeWidth={CELL * 0.088} strokeLinecap="round" strokeLinejoin="round" />
       <polygon points={g.headPoints} fill={color} stroke={color} strokeWidth="0.6" strokeLinejoin="round" />
-      {hit && <path d={g.d} fill="none" stroke="transparent" strokeWidth="48" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />}
+      {hit && <path className="arrow-hit" d={g.d} fill="none" stroke="transparent" strokeWidth="48" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />}
     </g>
   );
 });

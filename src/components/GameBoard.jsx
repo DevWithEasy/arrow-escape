@@ -1,10 +1,17 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { rayCells, DIRS } from '../game/generator.js';
 import { CELL } from '../game/constants.js';
 import { Sheep, Penguin } from './Animals.jsx';
 
 export const DotGrid = React.memo(function DotGrid({ cells }) {
-  return <>{cells.map(([r, c]) => <circle key={`${r}-${c}`} cx={(c + 0.5) * CELL} cy={(r + 0.5) * CELL} r="1.6" fill="#e2e8f0" />)}</>;
+  // Hundreds of SVG circle nodes force extra style/layout work on every board
+  // commit. A single cached path preserves the exact same dots with one node.
+  const d = useMemo(() => cells.map(([r, c]) => {
+    const x = (c + 0.5) * CELL;
+    const y = (r + 0.5) * CELL;
+    return `M ${x - 1.6} ${y} a 1.6 1.6 0 1 0 3.2 0 a 1.6 1.6 0 1 0 -3.2 0`;
+  }).join(' '), [cells]);
+  return <path d={d} fill="#e2e8f0" aria-hidden="true" pointerEvents="none" />;
 });
 
 export const SightLines = React.memo(function SightLines({ arrows, size, enabled, getColor }) {
@@ -25,22 +32,41 @@ export const RescueCage = React.memo(function RescueCage({ cage, animal, isCompl
   const w = (cage.c1 - cage.c0 + 1) * CELL, h = (cage.r1 - cage.r0 + 1) * CELL;
   const bars = [];
   for (let bx = x + 12; bx < x + w - 4; bx += 13) bars.push(bx);
+  const doorBars = bars.slice(Math.floor(bars.length / 2));
+  const fixedBars = bars.slice(0, Math.floor(bars.length / 2));
+  const hingeX = x + w / 2;
   return (
-    <g className={`rescue-cage${isComplete ? ' is-complete' : ''}`} style={{ opacity: isComplete ? 0.12 : 1, transition: 'opacity .6s' }}>
-      <rect x={x} y={y} width={w} height={h} rx="10" fill="rgba(255,255,255,0.45)" stroke="#64748b" strokeWidth="4" />
+    <g className={`rescue-cage${isComplete ? ' is-complete' : ''}`}>
+      {/* Floor glow that pulses once the animal is free. */}
+      {isComplete && (
+        <ellipse cx={x + w / 2} cy={y + h - 6} rx={w * 0.46} ry={10}
+          fill="rgba(21,128,61,0.18)" className="animate-victory" />
+      )}
+      <rect x={x} y={y} width={w} height={h} rx="10" fill="rgba(255,255,255,0.45)" stroke="#475569" strokeWidth="4" />
+      {/* Rivets give the cage a physical, manufactured feel. */}
+      {[[x + 5, y + 5], [x + w - 5, y + 5], [x + 5, y + h - 5], [x + w - 5, y + h - 5]].map(([rx, ry], i) => (
+        <circle key={i} cx={rx} cy={ry} r="2.6" fill="#94a3b8" />
+      ))}
+      <g className="rescue-cage-bars" style={{ opacity: isComplete ? 0.25 : 1, transition: 'opacity .5s ease' }}>
+        {fixedBars.map(bx => <line key={bx} x1={bx} y1={y + 4} x2={bx} y2={y + h - 4} stroke="#94a3b8" strokeWidth="3" />)}
+      </g>
+      {/* The right half is a hinged door that swings open on rescue. */}
       <g
-        className="rescue-cage-bars"
+        className={isComplete ? 'animate-cage-swing' : ''}
         style={{
-          transform: isComplete ? `translateY(${-h * 0.8}px)` : 'translateY(0)',
-          opacity: isComplete ? 0 : 1,
-          transition: 'transform .65s ease, opacity .45s ease',
           transformBox: 'fill-box',
-          transformOrigin: 'center',
+          transformOrigin: `${hingeX - x}px center`,
+          transform: isComplete ? undefined : 'rotate(0deg)',
+          opacity: isComplete ? 0.2 : 1,
+          transition: 'opacity .5s ease',
         }}
       >
-        {bars.map(bx => <line key={bx} x1={bx} y1={y + 4} x2={bx} y2={y + h - 4} stroke="#94a3b8" strokeWidth="3" />)}
+        {doorBars.map(bx => <line key={bx} x1={bx} y1={y + 4} x2={bx} y2={y + h - 4} stroke="#94a3b8" strokeWidth="3" />)}
+        <line x1={hingeX} y1={y + 4} x2={hingeX} y2={y + h - 4} stroke="#64748b" strokeWidth="2.5" />
       </g>
-      {animal === 'sheep' ? <Sheep cx={x + w / 2} cy={y + h / 2} s={w * 0.82} happy={isComplete} /> : <Penguin cx={x + w / 2} cy={y + h / 2} s={w * 0.82} happy={isComplete} />}
+      {animal === 'sheep'
+        ? <Sheep cx={x + w / 2} cy={y + h / 2} s={w * 0.82} happy={isComplete} />
+        : <Penguin cx={x + w / 2} cy={y + h / 2} s={w * 0.82} happy={isComplete} />}
     </g>
   );
 });

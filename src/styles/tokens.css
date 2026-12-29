@@ -1,0 +1,208 @@
+/* ==========================================================================
+   Arrow Escape — Design tokens
+   Single source of truth for color, type, spacing, radius, shadow and motion.
+   Every UI surface must consume these tokens instead of hard-coded values so
+   the theme can be audited (see scripts/verify-contrast.mjs) and switched.
+   ========================================================================== */
+
+:root {
+  /* ---- Surfaces ------------------------------------------------------- */
+  --surface-canvas: #f8fafc;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f1f5f9;
+  --surface-overlay: rgba(15, 23, 42, 0.45);
+  --surface-board: #ffffff;
+
+  /* ---- Ink ------------------------------------------------------------ */
+  --ink-strong: #0f172a;
+  --ink: #1e293b;
+  --ink-muted: #475569;
+  --ink-faint: #64748b;
+  --ink-inverse: #ffffff;
+
+  /* ---- Accent --------------------------------------------------------- */
+  --accent: #4338ca;
+  --accent-strong: #3730a3;
+  --accent-soft: #eef2ff;
+  --accent-ink: #ffffff;
+
+  /* ---- Semantic ------------------------------------------------------- */
+  --success: #15803d;
+  --success-soft: #dcfce7;
+  --success-ink: #052e16;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --danger-ink: #450a0a;
+  --warning: #b45309;
+  --warning-strong: #c2410c;
+  --warning-soft: #fef3c7;
+  --warning-ink: #451a03;
+  --info: #0369a1;
+  --info-soft: #e0f2fe;
+
+  /* Translucent surfaces — declared explicitly because CSS custom properties
+     cannot be alpha-composed by Tailwind's opacity modifiers. */
+  --surface-raised-translucent: rgba(255, 255, 255, 0.95);
+  --ink-strong-translucent: rgba(15, 23, 42, 0.95);
+  --ink-strong-soft: rgba(15, 23, 42, 0.85);
+  --border-subtle-soft: rgba(226, 232, 240, 0.7);
+
+  /* ---- Borders -------------------------------------------------------- */
+  --border-subtle: #e2e8f0;      /* decorative: card edges, dividers */
+  --border-strong: #cbd5e1;      /* decorative: hover emphasis */
+  --border-control: #64748b;     /* interactive control outline — 4.76:1 on white */
+  --border-focus: #4338ca;
+
+  /* ---- Radii ---------------------------------------------------------- */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-2xl: 28px;
+  --radius-full: 999px;
+
+  /* ---- Shadows -------------------------------------------------------- */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.10), 0 2px 4px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.16), 0 4px 10px rgba(15, 23, 42, 0.08);
+  --shadow-xl: 0 24px 48px rgba(15, 23, 42, 0.22), 0 8px 16px rgba(15, 23, 42, 0.10);
+
+  /* ---- Type scale (rem so browser font-size settings scale the UI) ---- */
+  --text-2xs: 0.625rem;   /* 10px */
+  --text-xs: 0.6875rem;   /* 11px */
+  --text-sm: 0.8125rem;   /* 13px */
+  --text-base: 0.9375rem; /* 15px */
+  --text-md: 1rem;        /* 16px */
+  --text-lg: 1.125rem;    /* 18px */
+  --text-xl: 1.375rem;    /* 22px */
+  --text-2xl: 1.75rem;    /* 28px */
+  --text-3xl: 2.125rem;   /* 34px */
+
+  --leading-tight: 1.15;
+  --leading-snug: 1.35;
+  --leading-normal: 1.55;
+
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.06em;
+  --tracking-wider: 0.14em;
+
+  /* Bengali faces are listed before the generic families: on platforms where
+     `system-ui` has no Bengali glyphs the text would otherwise fall back to a
+     mismatched face with broken conjuncts and clipped ascenders. */
+  --font-bengali: "Noto Sans Bengali", "Hind Siliguri", "Hind", "Nirmala UI", "Vrinda";
+  --font-ui: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, var(--font-bengali), Helvetica, Arial, sans-serif;
+  --font-display: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, var(--font-bengali), Helvetica, Arial, sans-serif;
+
+  /* ---- Spacing scale -------------------------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+
+  /* ---- Motion --------------------------------------------------------- */
+  --dur-instant: 90ms;
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+  --dur-slow: 420ms;
+  --dur-slower: 700ms;
+
+  /* Named effect durations — one-off animations and character loops. */
+  --dur-blip: 380ms;
+  --dur-shake: 450ms;
+  --dur-sparkle: 550ms;
+  --dur-loop-fast: 700ms;
+  --dur-float: 850ms;
+  --dur-loop: 1400ms;
+  --dur-bob: 1600ms;
+  --dur-breathe: 3400ms;
+  --dur-ear: 4600ms;
+  --dur-blink: 5200ms;
+
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ---- Z-index -------------------------------------------------------- */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-overlay: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+  --z-confetti: 70;
+
+  /* ---- Board geometry ------------------------------------------------- */
+  --board-cell: 46px;
+  --board-dot: #e2e8f0;
+}
+
+/* --------------------------------------------------------------------------
+   High contrast variant — every token that affects legibility is pushed to a
+   stronger value. Consumers read the same token names, so no component logic
+   changes between themes.
+   -------------------------------------------------------------------------- */
+.high-contrast {
+  --surface-canvas: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f8fafc;
+  --surface-overlay: rgba(0, 0, 0, 0.65);
+  --surface-board: #ffffff;
+
+  --ink-strong: #000000;
+  --ink: #000000;
+  --ink-muted: #1f2937;
+  --ink-faint: #374151;
+  --ink-inverse: #ffffff;
+
+  --accent: #1d4ed8;
+  --accent-strong: #1e3a8a;
+  --accent-soft: #dbeafe;
+  --accent-ink: #ffffff;
+
+  --success: #14532d;
+  --success-soft: #bbf7d0;
+  --danger: #7f1d1d;
+  --danger-soft: #fecaca;
+  --warning: #78350f;
+  --warning-soft: #fde68a;
+
+  --border-subtle: #64748b;
+  --border-strong: #475569;
+  --border-control: #475569;
+  --surface-raised-translucent: #ffffff;
+  --ink-strong-translucent: #000000;
+  --ink-strong-soft: #000000;
+  --border-subtle-soft: #cbd5e1;
+  --border-focus: #1d4ed8;
+
+  --shadow-sm: none;
+  --shadow-md: 0 0 0 2px var(--border-strong);
+  --shadow-lg: 0 0 0 3px var(--border-strong);
+  --shadow-xl: 0 0 0 3px var(--border-strong);
+
+  --board-dot: #cbd5e1;
+}
+
+/* --------------------------------------------------------------------------
+   Compact / small-viewport variant. Only density changes — type never shrinks
+   below the accessible minimum, and touch targets stay at 44px.
+   -------------------------------------------------------------------------- */
+@media (max-width: 380px) {
+  :root {
+    --space-4: 0.875rem;
+    --space-5: 1rem;
+    --radius-2xl: 22px;
+  }
+}
+
+/* Browser/OS large-text preference: keep the rem scale, just relax density. */
+@media (min-resolution: 0.001dpcm) and (max-width: 380px) {
+  .text-2xs, .text-xs { letter-spacing: 0; }
+}
