@@ -70,7 +70,7 @@ export function LevelSelector({ save, onStartLevel, continueIdx = 0, locale: loc
               ref={element => { tabRefs.current[index] = element; }}
               key={index}
               onClick={() => setTier(index)}
-              className={`min-h-9 min-w-11 px-1 rounded-lg text-xs font-extrabold transition active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+              className={`min-h-11 min-w-11 px-1 rounded-lg text-xs font-extrabold transition active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 active ? 'bg-ink-strong text-ink-inverse shadow-sm' : 'text-ink-muted hover:text-ink-strong'
               }`}
             >
