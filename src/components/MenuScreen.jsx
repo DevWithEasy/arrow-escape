@@ -7,6 +7,7 @@ import { Icon } from './Icons.jsx';
 import { LevelSelector } from './LevelSelector.jsx';
 import { SettingsPanel } from './SettingsPanel.jsx';
 import { ModalDialog } from './ModalDialog.jsx';
+import { InstallBanner } from './InstallBanner.jsx';
 
 /**
  * App mark shown in the hero. The dark rounded tile and glow live on the
@@ -650,6 +651,8 @@ export function MenuScreen({
           />
         </ModalDialog>
       )}
+
+      <InstallBanner locale={locale} />
 
       {toast && (
         <div role="status" aria-live="polite" className="fixed left-1/2 bottom-4 z-toast -translate-x-1/2 bg-ink-strong text-ink-inverse font-extrabold text-sm px-4 py-2.5 rounded-2xl shadow-xl whitespace-nowrap">

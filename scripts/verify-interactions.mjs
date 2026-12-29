@@ -161,7 +161,7 @@ try {
   lastFocusable(settingsDialog).focus();
   await flush(() => document.activeElement.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })));
   // Tab from the last control wraps to the first one in the dialog (Close).
-  assert.equal(document.activeElement, closeSettings, 'Tab should wrap to the first settings control');
+  assertFocused(closeSettings, 'Tab should wrap to the first settings control');
   await click(closeSettings);
   assertFocused(settingsButton, 'closing settings should restore focus');
 

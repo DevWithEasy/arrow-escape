@@ -150,6 +150,11 @@ const MESSAGES = {
     'toast.signInFailed': 'Google Sign-In failed',
     'toast.synced': 'Progress synced with cloud',
     'toast.syncFailed': 'Cloud sync failed',
+    'install.title': 'Install Arrow Escape',
+    'install.desc': 'Add to home screen for offline play',
+    'install.iosDesc': 'Tap Share, then Add to Home Screen',
+    'install.button': 'Install',
+    'install.dismiss': 'Dismiss install prompt',
     'settings.on': 'On',
     'settings.off': 'Off',
 
@@ -441,6 +446,11 @@ const MESSAGES = {
     'toast.signInFailed': 'গুগল সাইন ইন ব্যর্থ হয়েছে',
     'toast.synced': 'প্রোগ্রেস ক্লাউডে সিঙ্ক হয়েছে',
     'toast.syncFailed': 'ক্লাউড সিঙ্ক ব্যর্থ হয়েছে',
+    'install.title': 'অ্যারো এস্কেপ ইন্সটল করুন',
+    'install.desc': 'অফলাইনে খেলতে হোম স্ক্রিনে যোগ করুন',
+    'install.iosDesc': 'শেয়ার ট্যাপ করে হোম স্ক্রিনে যোগ করুন',
+    'install.button': 'ইন্সটল',
+    'install.dismiss': 'ইন্সটল বার্তা বন্ধ করুন',
     'settings.on': 'চালু',
     'settings.off': 'বন্ধ',
 
