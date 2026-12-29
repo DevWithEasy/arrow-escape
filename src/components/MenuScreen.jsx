@@ -447,9 +447,16 @@ export function MenuScreen({
             type="button"
             onClick={() => setSettingsOpen(true)}
             aria-label={t(locale, 'menu.settings')}
-            className="menu-icon-btn"
+            title={authUser ? t(locale, 'toast.synced') : t(locale, 'account.signInGoogle')}
+            className="menu-icon-btn relative"
           >
             <Icon name="gear" className="w-[18px] h-[18px]" />
+            <span
+              aria-hidden="true"
+              className={`absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full border-2 border-surface-raised ${
+                authUser ? 'bg-success' : 'bg-warning'
+              }`}
+            />
           </button>
           <button
             type="button"
@@ -586,23 +593,43 @@ export function MenuScreen({
       </main>
 
       {achievementsOpen && (
-        <ModalDialog labelledBy="menu-achievements-title" className="max-w-sm max-h-[90dvh] overflow-y-auto">
-          <h2 id="menu-achievements-title" className="text-base font-black text-ink-strong mb-2">
-            {t(locale, 'achievements.title')}
-          </h2>
+        <ModalDialog labelledBy="menu-achievements-title" className="max-w-sm max-h-[88dvh] overflow-y-auto no-scrollbar">
+          <div className="sticky top-0 z-10 -mx-1 mb-2 flex items-center justify-between gap-2 bg-surface-raised pb-2">
+            <h2 id="menu-achievements-title" className="text-base font-black text-ink-strong px-1">
+              {t(locale, 'achievements.title')}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setAchievementsOpen(false)}
+              aria-label={t(locale, 'common.close')}
+              className="w-9 h-9 rounded-full bg-surface-sunken text-ink-muted hover:text-ink flex items-center justify-center shrink-0 active:scale-95 transition"
+            >
+              <Icon name="x" className="w-4 h-4" />
+            </button>
+          </div>
           <AchievementsPanel save={save} unlocked={unlocked} locale={locale} />
-          <button type="button" onClick={() => setAchievementsOpen(false)} className="ui-btn ui-btn-primary w-full mt-3 rounded-md py-2">
-            {t(locale, 'common.close')}
-          </button>
         </ModalDialog>
       )}
 
       {settingsOpen && (
-        <ModalDialog labelledBy="menu-settings-title" className="max-w-sm max-h-[90dvh] overflow-y-auto">
-          <h2 id="menu-settings-title" className="sr-only">{t(locale, 'settings.title')}</h2>
+        <ModalDialog labelledBy="menu-settings-title" className="max-w-sm max-h-[88dvh] overflow-y-auto no-scrollbar">
+          <div className="sticky top-0 z-10 -mx-1 mb-3 flex items-center justify-between gap-2 bg-surface-raised pb-2 border-b border-line-subtle">
+            <h2 id="menu-settings-title" className="text-base font-black text-ink-strong px-1">
+              {t(locale, 'settings.title')}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(false)}
+              aria-label={t(locale, 'settings.close')}
+              className="w-9 h-9 rounded-full bg-surface-sunken text-ink-muted hover:text-ink flex items-center justify-center shrink-0 active:scale-95 transition"
+            >
+              <Icon name="x" className="w-4 h-4" />
+            </button>
+          </div>
           <SettingsPanel
             save={save}
             locale={locale}
+            hideHeading
             onSetLocale={onSetLocale}
             onToggleSound={() => onToggleSetting('sound')}
             onToggleHaptics={() => onToggleSetting('haptics')}
@@ -621,9 +648,6 @@ export function MenuScreen({
             onSignOutGoogle={onSignOutGoogle}
             onSyncNow={onSyncNow}
           />
-          <button type="button" onClick={() => setSettingsOpen(false)} className="ui-btn ui-btn-primary w-full mt-3 rounded-md py-2">
-            {t(locale, 'settings.close')}
-          </button>
         </ModalDialog>
       )}
 

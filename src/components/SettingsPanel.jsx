@@ -168,7 +168,7 @@ function GoogleMark() {
  */
 function AccountControls({ authUser, authBusy, firebaseReady, onSignInGoogle, onSignOutGoogle, onSyncNow, locale }) {
   return (
-    <section className="mt-4 border-t border-line-subtle pt-4">
+    <section className="mb-4 pb-4 border-b border-line-subtle">
       <h3 className="text-sm font-black text-ink mb-2">{t(locale, 'account.title')}</h3>
       {authUser ? (
         <div className="rounded-md bg-surface-sunken p-3 space-y-2">
@@ -229,6 +229,7 @@ function AccountControls({ authUser, authBusy, firebaseReady, onSignInGoogle, on
 export function SettingsPanel({
   save,
   locale: localeProp,
+  hideHeading = false,
   authUser = null,
   authBusy = false,
   firebaseReady = false,
@@ -250,8 +251,17 @@ export function SettingsPanel({
   const soundOn = save.sound !== false;
   const locale = normaliseLocale(localeProp ?? save.locale);
   return (
-    <div className="mt-4 border-t border-line-subtle pt-4 text-left">
-      <h3 className="text-sm font-black text-ink mb-2">{t(locale, 'settings.title')}</h3>
+    <div className="pt-1 text-left">
+      {!hideHeading && <h3 className="text-sm font-black text-ink mb-2">{t(locale, 'settings.title')}</h3>}
+      <AccountControls
+        authUser={authUser}
+        authBusy={authBusy}
+        firebaseReady={firebaseReady}
+        onSignInGoogle={onSignInGoogle}
+        onSignOutGoogle={onSignOutGoogle}
+        onSyncNow={onSyncNow}
+        locale={locale}
+      />
       <div className="grid grid-cols-1 gap-2">
         <LanguagePicker locale={locale} onChange={onSetLocale} />
         <SettingToggle locale={locale} label={t(locale, 'settings.sound')} value={soundOn} onClick={onToggleSound} />
@@ -280,15 +290,6 @@ export function SettingsPanel({
       <p className="text-2xs leading-relaxed font-semibold text-ink-faint mt-3">
         {t(locale, 'settings.shortcuts')}
       </p>
-      <AccountControls
-        authUser={authUser}
-        authBusy={authBusy}
-        firebaseReady={firebaseReady}
-        onSignInGoogle={onSignInGoogle}
-        onSignOutGoogle={onSignOutGoogle}
-        onSyncNow={onSyncNow}
-        locale={locale}
-      />
       <PrivacyControls
         save={save}
         locale={locale}

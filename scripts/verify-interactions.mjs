@@ -121,7 +121,7 @@ try {
   const settingsButton = button('Settings');
   settingsButton.focus();
   await click(settingsButton);
-  assert.match(text(), /Close settings/);
+  assert.ok(button('Close settings'));
   // Focus must land inside the dialog. The first control is now the language
   // picker, so assert containment rather than a specific label.
   const settingsDialog = document.querySelector('[role="dialog"]');
@@ -129,7 +129,7 @@ try {
   assert.ok(settingsDialog.contains(document.activeElement), 'settings dialog should receive initial focus');
   window.confirm = () => false;
   await click(button('Reset progress'));
-  assert.match(text(), /Close settings/, 'cancelling reset should leave settings open and progress untouched');
+  assert.ok(button('Close settings'), 'cancelling reset should leave settings open and progress untouched');
   window.confirm = () => true;
   const menuHaptics = button('Haptics');
   await click(menuHaptics);
@@ -154,16 +154,14 @@ try {
   assert.equal(JSON.parse(localStorage.getItem('arrow-escape-save-v1')).sfxVolume, 0, 'SFX volume should persist');
   await moveSlider('Music volume', 35);
   await moveSlider('Sound effects volume', 70);
-  const closeSettings = [...document.querySelectorAll('button')].find(element => element.textContent === 'Close settings');
+  const closeSettings = button('Close settings');
   // Start the wrap from the dialog's real last focusable element, not from the
   // last button: the legal links that follow the privacy controls are also
   // focusable, so Tab must wrap from the link, not from the button.
   lastFocusable(settingsDialog).focus();
   await flush(() => document.activeElement.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })));
-  // Tab from the last control wraps to the first one in the dialog, which is
-  // now the language picker.
-  assert.equal(document.activeElement?.getAttribute('role'), 'radio', 'Tab should wrap to the first settings control');
-  assert.equal(document.activeElement?.getAttribute('aria-checked'), 'true', 'the active language should be checked');
+  // Tab from the last control wraps to the first one in the dialog (Close).
+  assert.equal(document.activeElement, closeSettings, 'Tab should wrap to the first settings control');
   await click(closeSettings);
   assertFocused(settingsButton, 'closing settings should restore focus');
 
@@ -256,7 +254,7 @@ try {
   await click(button('Settings'));
   await click(button('Relaxed / Practice'));
   assert.equal(button('Relaxed / Practice').getAttribute('aria-checked'), 'true');
-  await click([...document.querySelectorAll('button')].find(element => element.textContent === 'Close settings'));
+  await click(button('Close settings'));
   await click(button('Level 2'));
   const orderLevel = generator.generateLevel(generator.LEVELS[1]);
   const orderOccupied = generator.buildOccupied(orderLevel.arrows, orderLevel.size);
@@ -271,7 +269,7 @@ try {
   await click(button('Settings'));
   await click(button('Relaxed / Practice'));
   assert.equal(button('Relaxed / Practice').getAttribute('aria-checked'), 'false');
-  await click([...document.querySelectorAll('button')].find(element => element.textContent === 'Close settings'));
+  await click(button('Close settings'));
   assert.match(text(), /Play — Level/);
   assert.doesNotMatch(text(), /Paused/);
 
@@ -371,7 +369,7 @@ try {
   assert.match(text(), /Achievement|First Escape/, 'the panel should list the catalogue');
   assert.match(text(), /of 9 unlocked/, 'the panel should summarise progress');
   assert.ok(document.querySelector('[role="dialog"]'), 'the achievements panel should be a dialog');
-  const closeAchievements = [...document.querySelectorAll('button')].find(element => element.textContent === 'Close');
+  const closeAchievements = button('Close');
   assert.ok(closeAchievements, 'the achievements panel should be closable');
   await click(closeAchievements);
   assert.equal(document.querySelector('[role="dialog"]'), null, 'closing the panel should remove the dialog');
@@ -398,7 +396,7 @@ try {
   assert.deepEqual(saveAfter.daily, saveBefore.daily, 'switching language must not disturb daily progress');
 
   // Gameplay still works in Bengali.
-  const closeSettingsBn = [...document.querySelectorAll('button')].find(element => element.textContent === 'সেটিংস বন্ধ');
+  const closeSettingsBn = button('সেটিংস বন্ধ');
   assert.ok(closeSettingsBn, 'the settings close button should be translated');
   await click(closeSettingsBn);
   await key('Escape');
@@ -433,7 +431,7 @@ try {
   await click(button('সেটিংস'));
   await click([...document.querySelectorAll('button')].find(element => element.textContent === 'English'));
   assert.equal(document.documentElement.lang, 'en', 'switching back to English must update the document language');
-  await click([...document.querySelectorAll('button')].find(element => element.textContent === 'Close settings'));
+  await click(button('Close settings'));
   await click(button('Settings'));
   const consentSwitches = ['Gameplay analytics', 'Crash reports', 'Cloud backup'];
   for (const label of consentSwitches) {
@@ -485,7 +483,7 @@ try {
   assert.equal(privacySave.consent.crash, false);
   assert.equal(localStorage.getItem('arrow-escape-crash-v1'), null, 'revoking must drop the queued crash reports');
 
-  const closeSettingsPrivacy = [...document.querySelectorAll('button')].find(element => element.textContent === 'Close settings');
+  const closeSettingsPrivacy = button('Close settings');
   await click(closeSettingsPrivacy);
   assert.equal(document.querySelector('[role="dialog"]'), null, 'closing settings should remove the dialog');
 
