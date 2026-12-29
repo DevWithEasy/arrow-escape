@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { recordLevelResult } from '../src/game/progression.js';
+import { recordLevelResult, starsForRun } from '../src/game/progression.js';
 import { createDefaultSave } from '../src/game/save.js';
 
 const normalBase = {
@@ -45,5 +45,13 @@ const relaxedEndless = recordLevelResult(normalBase, {
   mode: 'endless', endlessN: 20, score: 99999, relaxed: true,
 });
 assert.equal(relaxedEndless, normalBase, 'relaxed Endless results do not change campaign or Endless records');
+
+// A revived run lost every heart, so it must not beat finishing on one heart.
+assert.equal(starsForRun({ hearts: 3 }), 3);
+assert.equal(starsForRun({ hearts: 1 }), 1);
+assert.equal(starsForRun({ hearts: 2, revived: true }), 1);
+assert.equal(starsForRun({ hearts: 3, relaxed: true }), 1);
+const revivedClear = recordLevelResult(createDefaultSave(), { levelIndex: 0, hearts: 2, revived: true });
+assert.equal(revivedClear.stars[0], 1, 'a revived clear records one star');
 
 console.log('Verified normal, relaxed campaign and relaxed Endless progression rules without save mutation.');

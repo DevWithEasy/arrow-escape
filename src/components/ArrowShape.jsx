@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { DIRS } from '../game/generator.js';
 import { CELL, ESCAPE_MS } from '../game/constants.js';
+import { t } from '../game/i18n.js';
 
 export function smoothPath(pts) {
   if (!pts.length) return '';
@@ -49,10 +50,10 @@ export function arrowGeometry(arrow) {
 
 // Thin colorful arrows — the visible
 // stroke is slim, but the invisible hit path stays fat for easy tapping.
-export const ArrowShape = React.memo(function ArrowShape({ arrow, color, onSelect, className, hit = true }) {
+export const ArrowShape = React.memo(function ArrowShape({ arrow, color, onSelect, className, hit = true, locale = 'en' }) {
   const g = arrowGeometry(arrow);
   const interactive = hit && typeof onSelect === 'function';
-  const direction = DIRS[arrow.dir]?.name?.toLowerCase() || 'unknown';
+  const direction = DIRS[arrow.dir].name.toLowerCase();
   const select = () => onSelect?.(arrow);
   const handleKeyDown = (event) => {
     if (interactive && (event.key === 'Enter' || event.key === ' ')) {
@@ -65,7 +66,7 @@ export const ArrowShape = React.memo(function ArrowShape({ arrow, color, onSelec
       className={interactive ? [className, 'arrow-interactive'].filter(Boolean).join(' ') : className}
       role={interactive ? 'button' : undefined}
       tabIndex={interactive ? 0 : undefined}
-      aria-label={interactive ? `Arrow pointing ${direction}` : undefined}
+      aria-label={interactive ? t(locale, `arrow.${direction}`) : undefined}
       onClick={interactive ? select : undefined}
       onKeyDown={handleKeyDown}
       style={interactive ? { cursor: 'pointer' } : undefined}

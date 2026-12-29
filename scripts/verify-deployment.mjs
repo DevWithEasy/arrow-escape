@@ -29,6 +29,8 @@ execFileSync('npm', ['run', 'build'], {
   cwd: root,
   env: { ...process.env, VITE_BASE: BASE },
   stdio: 'pipe',
+  // npm is a .cmd shim on Windows, which only a shell can launch.
+  shell: process.platform === 'win32',
 });
 
 const indexHtml = readFileSync(`${DIST}/index.html`, 'utf8');

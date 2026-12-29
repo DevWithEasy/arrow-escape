@@ -52,7 +52,7 @@ const configA = dailyConfig(date);
 const configB = dailyConfig(date);
 assert.deepEqual(configA, configB, 'dailyConfig must be reproducible');
 assert.equal(configA.seed, seedA);
-assert.ok(configA.size >= 13 && configA.size <= 15, `size stays in the daily band, got ${configA.size}`);
+assert.ok(configA.size >= 13 && configA.size <= 20, `size stays in the daily band, got ${configA.size}`);
 assert.ok(configA.target >= 22, `the daily must be a real puzzle, got ${configA.target}`);
 assert.ok(configA.difficulty >= 0.4 && configA.difficulty <= 0.7);
 assert.equal(configA.label, `Daily · ${date}`);
@@ -85,6 +85,18 @@ assert.deepEqual(
   boardB.arrows.map(a => ({ id: a.id, dir: a.dir, cells: a.cells })),
   'a reload must reproduce the same board, cell for cell',
 );
+
+// Every weekday shape must yield real winding arrows, never the generator's
+// one-cell safety net. Four weeks covers each shape at several sizes/targets.
+for (let i = 0; i < 28; i++) {
+  const day = new Date(Date.UTC(2026, 11, 28 + i)).toISOString().slice(0, 10);
+  const level = dailyLevel(day);
+  assert.equal(level.generationStatus, 'generated', `${day} (${level.shape}) fell back to one-cell arrows`);
+  assert.ok(level.solvable && level.arrows.length >= 15, `${day} has only ${level.arrows.length} arrows`);
+  assert.ok(level.size >= 13 && level.size <= 20, `${day} must stay phone-sized, got ${level.size}`);
+  assert.ok(level.arrows.every(arrow => arrow.cells.length >= 3), `${day} contains stub arrows`);
+}
+assert.equal(configA.date, date, 'a run must know which day it belongs to');
 
 // A different day must be a different board.
 const tomorrow = dailyLevel('2026-12-29');

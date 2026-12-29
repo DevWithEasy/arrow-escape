@@ -71,7 +71,7 @@ export function GameHud({
           )}
           {chapter && (
             <span className="game-status-meta game-status-chapter">
-              {chapter.name}
+              {t(locale, `chapter.${chapter.id}`)}
             </span>
           )}
           <span className="game-status-meta game-status-level">{levelLabel}</span>

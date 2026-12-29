@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/). See
 `RELEASING.md` for the release policy and the procedure.
 
+## [Unreleased]
+
+### Fixed
+
+- Daily and Endless no longer fall back to scattered one-cell arrows on shaped
+  or crowded boards. Narrow Daily shapes use a slightly larger board so every
+  day has at least 15 interlocked arrows. Some Daily and Endless boards differ from 1.0.0; the 100
+  campaign boards are unchanged.
+- Losing a Daily Challenge is now recorded and resets the streak. A Revive
+  continues the same attempt.
+- A clear that needed a Revive is worth one star instead of two.
+- Toasts, screen-reader announcements, tutorial coaching, level labels and the
+  gift countdown now follow the selected language, and resetting progress keeps it.
+- The verification suite runs on Windows checkouts (LF line endings, file paths).
+
 ## [1.0.0] — 2026-12-28
 
 First public release candidate.

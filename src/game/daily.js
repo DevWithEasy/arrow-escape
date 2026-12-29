@@ -24,6 +24,10 @@ const HISTORY_LIMIT = 30;
 
 const DATE_SHAPES = ['rect', 'diamond', 'circle', 'heart', 'leaf', 'camel', 'rescue'];
 
+// Narrow silhouettes have far fewer usable cells than a square of the same
+// size. The extra rows keep every daily at 15+ interlocked arrows.
+const EXTRA_SIZE = { diamond: 2, leaf: 2, heart: 3, camel: 5 };
+
 /** Local (or explicit-timezone) calendar date as YYYY-MM-DD. */
 export function dailyDate(now = new Date(), timeZone) {
   // `new Date(null)` silently means the epoch, so a missing clock must be
@@ -67,13 +71,17 @@ export function dailyConfig(dateString) {
   // Difficulty wanders a little day to day so the daily never feels identical.
   const wobble = seed % 5;
   return {
-    size: 13 + (seed % 3),
+    size: 13 + (seed % 3) + (EXTRA_SIZE[shape] || 0),
     shape,
     target: 22 + wobble * 2,
     difficulty: 0.4 + (seed % 30) / 100,
     label: `Daily · ${dateString}`,
     seed,
+    strictMask: true,
     daily: true,
+    // The day this board belongs to, so a run that crosses midnight is still
+    // recorded against the day it was started.
+    date: dateString,
     ...(shape === 'rescue' ? { animal: seed % 2 === 0 ? 'sheep' : 'penguin' } : {}),
   };
 }

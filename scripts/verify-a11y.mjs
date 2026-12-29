@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createServer } from 'vite';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /**
  * Phase 5 accessibility audit.
@@ -35,12 +36,12 @@ assert.match(announcer, /sr-only/, 'live regions must be visually hidden but pre
 const gameScreen = read('src/components/GameScreen.jsx');
 assert.match(gameScreen, /<LiveAnnouncer/, 'the game screen should render the announcer');
 const useGame = read('src/hooks/useGame.js');
-for (const event of ['Wrong tap', 'Level complete', 'Combo times', 'Hint shown', 'Eraser ready', 'Wand used', 'Revived']) {
-  assert.ok(useGame.includes(event), `announcement missing for: ${event}`);
+for (const event of ['wrongTap', 'levelComplete', 'combo', 'hint', 'eraserReady', 'wand', 'revived']) {
+  assert.ok(useGame.includes(`'announce.${event}'`), `announcement missing for: ${event}`);
 }
 // Heart loss and level completion must interrupt, not queue politely.
-assert.match(useGame, /`Wrong tap\. \$\{nh\}[\s\S]{0,80}\{ assertive: true \}/, 'heart loss should be assertive');
-assert.match(useGame, /Level complete\.[\s\S]{0,120}\{ assertive: true \}/, 'level completion should be assertive');
+assert.match(useGame, /'announce\.wrongTap'[\s\S]{0,80}\{ assertive: true \}/, 'heart loss should be assertive');
+assert.match(useGame, /'announce\.levelComplete'[\s\S]{0,120}\{ assertive: true \}/, 'level completion should be assertive');
 
 // ---- 3. Colour-independent feedback ---------------------------------------
 assert.match(gameScreen, /data-feedback="hint"/, 'hint needs a non-colour marker');
@@ -82,7 +83,7 @@ const arrowShape = read('src/components/ArrowShape.jsx');
 assert.match(arrowShape, /tabIndex=\{interactive \? 0 : undefined\}/, 'arrows must be keyboard focusable');
 assert.match(arrowShape, /role=\{interactive \? 'button' : undefined\}/, 'arrows must expose a button role');
 assert.match(arrowShape, /event\.key === 'Enter' \|\| event\.key === ' '/, 'arrows must activate on Enter/Space');
-assert.match(arrowShape, /aria-label=\{interactive \? `Arrow pointing/, 'arrows need a direction label');
+assert.match(arrowShape, /aria-label=\{interactive \? t\(locale, `arrow\./, 'arrows need a direction label');
 const shortcuts = read('src/hooks/useKeyboardShortcuts.js');
 for (const key of ['h', 'e', 'w', 'g', 'u', 'r']) {
   assert.ok(shortcuts.includes(`'${key}'`), `keyboard shortcut missing for ${key}`);
@@ -92,7 +93,7 @@ assert.match(shortcuts, /INPUT\|TEXTAREA\|SELECT/, 'shortcuts must not steal typ
 assert.match(shortcuts, /event\.repeat/, 'held keys must not repeat power-up actions');
 
 // ---- 6. Rendered ARIA wiring ----------------------------------------------
-const server = await createServer({ root: root.pathname, server: { port: 0 }, logLevel: 'silent' });
+const server = await createServer({ root: fileURLToPath(root), server: { port: 0 }, logLevel: 'silent' });
 try {
   const React = (await import('react')).default;
   const { renderToString } = await import('react-dom/server');

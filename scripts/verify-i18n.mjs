@@ -9,6 +9,7 @@ import {
   __internals,
   formatDate,
   formatDuration,
+  formatLevelLabel,
   formatNumber,
   missingKeys,
   normaliseLocale,
@@ -16,6 +17,7 @@ import {
 } from '../src/game/i18n.js';
 import { createDefaultSave, normalizeSave } from '../src/game/save.js';
 import { LEVELS } from '../src/game/levelConfigs.js';
+import { TUTORIAL_LEVELS } from '../src/game/tutorialLevels.js';
 
 /**
  * Localization verification.
@@ -124,7 +126,7 @@ assert.equal(formatDate('en', 'not-a-date'), 'not-a-date', 'an unparseable date 
 assert.equal(formatDuration('en', 0), '0m');
 assert.equal(formatDuration('en', 3720000), '1h 2m');
 assert.equal(formatDuration('en', 90000000), '1d 1h');
-assert.equal(formatDuration('bn', 3720000), '1 ঘ 2 মি');
+assert.equal(formatDuration('bn', 3720000), '১ ঘ ২ মি');
 assert.equal(formatDuration('en', -5000), '0m', 'a negative duration clamps to zero');
 
 // ------------------------------------------------------- no hard-coded copy
@@ -191,6 +193,24 @@ for (const key of enKeys) {
   if (!enHasWords) continue;
   assert.match(bnValue, /[\u0980-\u09FF]/, `bn.${key} contains no Bengali script`);
   assert.ok(!hasLatinWord(bnValue), `bn.${key} still contains English words`);
+}
+
+// Toasts, screen-reader announcements and dialogs live in the hook, which the
+// component scan above cannot see. A literal argument is untranslated copy.
+const hookSource = read('../src/hooks/useGame.js');
+assert.doesNotMatch(hookSource, /\b(?:showToast|announce|confirm|setToast)\(\s*['"`][A-Z]/, 'useGame hard-codes a message - route it through tr(key)');
+for (const [, key] of hookSource.matchAll(/['"]((?:toast|announce|settings|daily|common)\.\w+)['"]/g)) {
+  assert.ok(enKeys.includes(key), `useGame uses an unknown message key: ${key}`);
+}
+
+// Tutorial copy and level labels come from level configs.
+TUTORIAL_LEVELS.forEach((level, index) => {
+  assert.equal(en[`tutorial.${index + 1}.objective`], level.objective);
+  assert.equal(en[`tutorial.${index + 1}.coach`], level.coach);
+});
+for (const { label } of [...LEVELS, ...TUTORIAL_LEVELS, { label: 'Endless 12' }, { label: 'Daily · 2026-12-28' }]) {
+  assert.equal(formatLevelLabel('en', label), label);
+  assert.doesNotMatch(formatLevelLabel('bn', label), /[A-Za-z0-9]/, `"${label}" is not fully translated`);
 }
 
 // --------------------------------------------------------- state isolation

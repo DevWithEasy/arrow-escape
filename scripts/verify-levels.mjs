@@ -120,11 +120,12 @@ assert.equal(fallback.solvable, true);
 assert.equal(validateLevel(fallback).valid, true);
 
 // Endless configs are replayable when a seed is supplied.
-for (const n of [1, 2, 10, 25]) {
+for (const n of [1, 2, 9, 10, 16, 18, 25, 40]) {
   const config = endlessConfig(n, 12345);
   assert.deepEqual(config, endlessConfig(n, 12345));
   const level = generateLevel(config);
   assert.equal(level.solvable, true, `endless ${n} should be solvable`);
+  assert.equal(level.generationStatus, 'generated', `endless ${n} fell back to one-cell arrows`);
   assert.equal(validateLevel(level).valid, true, `endless ${n} should be valid`);
 }
 

@@ -9,7 +9,7 @@ import { PowerButton } from './PowerButton.jsx';
 import { GameHud } from './GameHud.jsx';
 import { GameModals } from './Modals.jsx';
 import { LiveAnnouncer } from './LiveAnnouncer.jsx';
-import { normaliseLocale, t } from '../game/i18n.js';
+import { formatLevelLabel, normaliseLocale, t } from '../game/i18n.js';
 
 export function GameScreen({ game }) {
   const {
@@ -65,7 +65,7 @@ export function GameScreen({ game }) {
         totalArrows={totalArrows}
         progress={progress}
         moves={moves}
-        levelLabel={levelCfg.label}
+        levelLabel={formatLevelLabel(locale, levelCfg.label)}
         eraserMode={eraserMode}
         canUndo={canUndo}
         onUndo={undoMove}
@@ -98,7 +98,7 @@ export function GameScreen({ game }) {
               const isHint = hintId === a.id;
               const color = isFlash ? '#ef4444' : isHint ? '#22c55e' : getArrowColor(a);
               const cls = `${isShake ? 'animate-shake' : ''} ${isHint ? 'animate-hint' : ''}`;
-              return <ArrowShape key={a.id} arrow={a} color={color} className={cls} onSelect={selectArrow} />;
+              return <ArrowShape key={a.id} arrow={a} color={color} className={cls} onSelect={selectArrow} locale={locale} />;
             })}
             {/* Hint marker: shape + letter, so the cue does not rely on colour alone. */}
             {hintId != null && (() => {
@@ -145,8 +145,8 @@ export function GameScreen({ game }) {
 
         {coachArrow && (
           <div role="status" data-coach className="game-coach pointer-events-none absolute left-1/2 bottom-3 z-raised -translate-x-1/2">
-            <span className="game-coach-line">{levelCfg.objective}</span>
-            <span className="game-coach-line">{levelCfg.coach || t(locale, 'coach.default')}</span>
+            <span className="game-coach-line">{t(locale, `tutorial.${levelIndex + 1}.objective`)}</span>
+            <span className="game-coach-line">{t(locale, `tutorial.${levelIndex + 1}.coach`)}</span>
             <button type="button" onClick={dismissCoach} onPointerDown={event => event.stopPropagation()} className="game-coach-btn pointer-events-auto">{t(locale, 'coach.gotIt')}</button>
           </div>
         )}

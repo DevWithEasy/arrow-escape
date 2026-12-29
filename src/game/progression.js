@@ -1,3 +1,11 @@
+/** Stars a finished run is worth; shared by the save, result screen and share card. */
+export function starsForRun({ hearts = 1, relaxed = false, revived = false } = {}) {
+  // A run that needed a revive lost every heart once, so it can never outrank
+  // one that finished on its last heart.
+  if (relaxed || revived) return 1;
+  return Math.max(1, Math.min(3, hearts));
+}
+
 // Records completed runs without mutating the existing save.
 //
 // Relaxed mode is an accessibility/practice option: campaign levels remain
@@ -12,6 +20,7 @@ export function recordLevelResult(save, {
   score = 0,
   rewardHint = 0,
   relaxed = false,
+  revived = false,
   levelCount = 100,
 } = {}) {
   const stars = save.stars || {};
@@ -33,8 +42,7 @@ export function recordLevelResult(save, {
     };
   }
 
-  const normalStars = Math.max(1, Math.min(3, hearts));
-  const recordedStars = relaxed ? Math.min(1, normalStars) : normalStars;
+  const recordedStars = starsForRun({ hearts, relaxed, revived });
   const earnedMilestone = !relaxed && rewardHint > 0;
 
   return {

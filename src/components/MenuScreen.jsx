@@ -402,7 +402,7 @@ export function MenuScreen({
   const splitAt = title.indexOf(' ');
   const titleLead = splitAt > 0 ? title.slice(0, splitAt) : title;
   const titleAccent = splitAt > 0 ? title.slice(splitAt + 1) : '';
-  const giftCooldown = formatGiftCooldown(giftStatus.remaining);
+  const giftCooldown = formatGiftCooldown(giftStatus.remaining, locale);
 
   return (
     <div className={`menu-shell h-[100dvh] flex flex-col overflow-hidden relative ${highContrast ? 'high-contrast' : ''}`}>

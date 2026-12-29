@@ -336,6 +336,31 @@ try {
   const dailyAfter = arrows().map(element => element.getAttribute('aria-label')).join('|');
   assert.equal(dailyAfter, dailyBefore, 'the same local date must reproduce the same daily board');
 
+  // Losing the last heart must record the day as failed; a Revive continues
+  // the same attempt, and a second defeat stands even after a retry.
+  const wait = ms => flush(() => new Promise(resolve => setTimeout(resolve, ms)));
+  const storedDaily = () => JSON.parse(localStorage.getItem('arrow-escape-save-v1')).daily;
+  const byText = label => [...document.querySelectorAll('button')].find(element => element.textContent.includes(label));
+  const freeDaily = new Set(generator.findFreeArrows(expectedDaily.arrows, expectedDaily.size, { cage: expectedDaily.cage }).map(arrow => arrow.id));
+  const blockedDaily = expectedDaily.arrows.findIndex(arrow => !freeDaily.has(arrow.id));
+  const loseHearts = async count => {
+    for (let i = 0; i < count; i++) await click(arrows()[blockedDaily]);
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 800)); });
+  };
+  const dailyDay = dailyModule.dailyDate();
+  const dailyUntouched = storedDaily();
+  await loseHearts(3);
+  assert.match(text(), /Only today's first attempt counts/, 'the dialog must explain that a retry does not count');
+  assert.equal(storedDaily().history[dailyDay]?.cleared, false, 'a daily defeat must be recorded');
+  assert.equal(storedDaily().streak, 0, 'a daily defeat must reset the streak');
+  await click(byText('Revive'));
+  assert.deepEqual(storedDaily(), dailyUntouched, 'a Revive must reopen the same attempt');
+  await loseHearts(2);
+  assert.equal(storedDaily().history[dailyDay]?.cleared, false, 'a defeat after a Revive must be recorded');
+  await click(byText('Retry Level'));
+  await wait(50);
+  assert.equal(storedDaily().history[dailyDay]?.cleared, false, 'retrying must not erase the defeat');
+
   // ------------------------------------------------------------------
   // Achievements panel.
   // ------------------------------------------------------------------
@@ -381,7 +406,18 @@ try {
   assert.ok(playBn, 'the play button should be translated');
   await click(playBn);
   await flush(async () => { await new Promise(resolve => setTimeout(resolve, 50)); });
-  assert.ok(arrows().length > 0, 'a level must load after switching language');
+  const arrowsBn = [...document.querySelectorAll('g.arrow-interactive')];
+  assert.ok(arrowsBn.length > 0, 'a level must load after switching language');
+  assert.match(arrowsBn[0].getAttribute('aria-label'), /মুখী তীর$/, 'arrow labels must be translated');
+  // Tap a blocked arrow and check the toast and announcement language.
+  const heartsBn = () => document.querySelector('.game-hearts').getAttribute('aria-label');
+  for (const element of arrowsBn) {
+    if (heartsBn() !== '৩ হার্ট') break;
+    if (element.isConnected) await click(element);
+  }
+  assert.equal(heartsBn(), '২ হার্ট', 'expected a blocked arrow on the board');
+  assert.match(document.querySelector('.game-toast').textContent, /ভুল ট্যাপ|খাঁচায় আটকে/, 'the toast must be in Bengali');
+  assert.match(document.querySelector('[data-live="assertive"]').textContent, /ভুল ট্যাপ। ২টি হার্ট বাকি/, 'the announcement must be in Bengali');
   assert.equal(document.documentElement.lang, 'bn', 'the document language persists into play');
 
   // ------------------------------------------------------------------

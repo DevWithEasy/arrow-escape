@@ -2,6 +2,7 @@ import React from 'react';
 import { LEVELS } from '../game/levelConfigs.js';
 import { TUTORIAL_LEVEL_COUNT } from '../game/tutorialLevels.js';
 import { normaliseLocale, t } from '../game/i18n.js';
+import { starsForRun } from '../game/progression.js';
 import { getAchievement } from '../game/achievements.js';
 import { Confetti } from './Confetti.jsx';
 import { HeartIcon, Icon } from './Icons.jsx';
@@ -54,7 +55,10 @@ export function GameModals({
             <HeartIcon filled={false} className="w-10 h-10" />
           </div>
           <h2 id="hearts-title" className="text-2xl font-black text-ink-strong">{t(locale, 'modal.outOfHearts')}</h2>
-          <p className="text-ink-muted font-semibold text-sm mt-1 mb-5">{t(locale, 'modal.tooManyWrong')}</p>
+          <p className="text-ink-muted font-semibold text-sm mt-1 mb-5">
+            {t(locale, 'modal.tooManyWrong')}
+            {mode === 'daily' && <span className="block mt-1">{t(locale, 'daily.firstAttemptOnly')}</span>}
+          </p>
           <div className="flex flex-col gap-2">
             <button
               onClick={onRevive}
@@ -78,7 +82,7 @@ export function GameModals({
           <h2 id="complete-title" className="text-2xl font-black text-ink-strong">
             {animal ? t(locale, 'modal.animalRescued') : t(locale, 'modal.levelComplete')}
           </h2>
-          <Stars locale={locale} count={Math.min(save.relaxed ? 1 : 3, Math.max(1, hearts))} />
+          <Stars locale={locale} count={starsForRun({ hearts, relaxed: save.relaxed === true, revived })} />
           <p className="text-ink-muted font-bold text-sm">
             {t(locale, 'modal.score')}: <span className="text-warning">{score}</span> · {t(locale, 'modal.movesLabel')}: {moves}
           </p>
@@ -91,7 +95,7 @@ export function GameModals({
               {t(locale, 'modal.practiceResult')}
             </p>
           )}
-          {animal && <p className="text-ink-muted font-semibold text-sm mt-1">{t(locale, 'modal.animalFree', { animal })}</p>}
+          {animal && <p className="text-ink-muted font-semibold text-sm mt-1">{t(locale, 'modal.animalFree', { animal: t(locale, `animal.${animal}`) })}</p>}
 
           {/* Replay motivation: what this run cost, and what to beat next time. */}
           <p className="text-ink-faint font-bold text-xs mt-1">

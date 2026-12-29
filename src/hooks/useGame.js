@@ -16,7 +16,7 @@ import { bucketDuration, bucketMoves, clearQueue, configureAnalytics, flush, hyd
 import { clearCrashQueue, configureCrashReporting, flushCrashes, hydrateCrashQueue, reportCrash } from '../game/crash.js';
 import { hasConsent, setConsent } from '../game/consent.js';
 import { configureCloud, deleteCloudData as removeCloudData, downloadSave, exportSave as serialiseSave, transferGuestSave, uploadSave } from '../game/cloud.js';
-import { recordLevelResult } from '../game/progression.js';
+import { recordLevelResult, starsForRun } from '../game/progression.js';
 import { haptic } from '../game/haptics.js';
 import { useRunTimers } from './useRunTimers.js';
 import { useBoardView } from './useBoardView.js';
@@ -73,6 +73,8 @@ export function useGame() {
   const saveRef = useRef(save); saveRef.current = save;
   const localeRef = useRef('en');
   const locale = normaliseLocale(save.locale); localeRef.current = locale;
+  // Reads the ref, so memoised callbacks and timers always use the live language.
+  const tr = (key, vars) => t(localeRef.current, key, vars);
   const scoreRef = useRef(0);
   const movesRef = useRef(0);
   const comboRef = useRef(0);
@@ -103,6 +105,9 @@ export function useGame() {
     track(saveRef.current, name, props);
   }, []);
   const undoUsedRef = useRef(false);
+  // Daily progress as it was before a defeat was recorded, so a Revive can
+  // continue the same attempt.
+  const dailyBeforeFailRef = useRef(null);
   const winTimerRef = useRef(null);
   const heartsTimerRef = useRef(null);
   const onArrowClickRef = useRef(null);
@@ -228,14 +233,14 @@ export function useGame() {
   function claimFreeGift() {
     const result = claimGift(saveRef.current, Date.now());
     if (!result.claimed) {
-      showToast(`Next gift in ${formatGiftCooldown(result.status.remaining)}`);
+      showToast(tr('toast.giftWait', { time: formatGiftCooldown(result.status.remaining, localeRef.current) }));
       return;
     }
     saveRef.current = result.save;
     setSave(result.save);
     audio.pop();
     feedback(20);
-    showToast('Free gift claimed: +2 Hint, +1 Eraser, +1 Wand 🎁');
+    showToast(tr('toast.giftClaimed'));
   }
 
   function toggleSetting(key) {
@@ -256,18 +261,19 @@ export function useGame() {
   }
 
   function resetProgress() {
-    if (!window.confirm('Reset all progress?')) return false;
+    if (!window.confirm(tr('settings.resetConfirm'))) return false;
     const current = saveRef.current;
     const fresh = {
       ...createDefaultSave(current.sound),
       haptics: current.haptics,
       highContrast: current.highContrast,
       relaxed: current.relaxed,
+      locale: current.locale,
     };
     saveRef.current = fresh;
     setSave(fresh);
     goToMenu();
-    showToast('Progress reset');
+    showToast(tr('toast.progressReset'));
     return true;
   }
 
@@ -318,6 +324,7 @@ export function useGame() {
       winScheduledRef.current = false;
       lastMoveSnapshotRef.current = null;
       undoUsedRef.current = false;
+      dailyBeforeFailRef.current = null;
       winTimerRef.current = null;
       heartsTimerRef.current = null;
       setCanUndo(false);
@@ -330,7 +337,7 @@ export function useGame() {
       setIsGenerating(false); setShowGenerationSpinner(false);
       setModal(null); setScreen('menu');
       if (error) console.error('Level generation failed', error);
-      showToast('Could not generate a valid level. Please retry.');
+      showToast(tr('toast.generationFailed'));
       return false;
     };
 
@@ -353,7 +360,7 @@ export function useGame() {
       const hidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
       if (hidden) setModal('pause');
       else audio.click();
-      if (restart) showToast('Level restarted');
+      if (restart) showToast(tr('toast.levelRestarted'));
       return true;
     };
 
@@ -453,9 +460,9 @@ export function useGame() {
     const clearReward = getLevelClearReward(levelIndex, mode);
     const earnedMilestone = !relaxed && Boolean(clearReward.hint);
     setWinReward(earnedMilestone);
-    const stars = Math.min(relaxed ? 1 : 3, Math.max(1, heartsRef.current));
+    const stars = starsForRun({ hearts: heartsRef.current, relaxed, revived });
     const isTutorialFinish = mode === 'tutorial' && levelIndex === TUTORIAL_LEVEL_COUNT - 1;
-    const today = dailyDate();
+    const today = levelCfg.date || dailyDate();
 
     // Compute the retention outcome from the pre-win save so the toast can name
     // exactly what this clear unlocked.
@@ -505,6 +512,7 @@ export function useGame() {
         score: finalScore,
         rewardHint: clearReward.hint || 0,
         relaxed,
+        revived,
         levelCount: LEVELS.length,
       });
       if (isTutorialFinish) {
@@ -532,7 +540,7 @@ export function useGame() {
     });
     setModal('complete');
     announce(
-      `${levelCfg.animal ? 'Animal rescued. ' : ''}Level complete. ${stars} ${stars === 1 ? 'star' : 'stars'}. Score ${finalScore}.`,
+      `${levelCfg.animal ? `${tr('announce.animalRescued')} ` : ''}${tr(stars === 1 ? 'announce.levelCompleteOne' : 'announce.levelComplete', { stars, score: finalScore })}`,
       { assertive: true },
     );
   }
@@ -549,7 +557,7 @@ export function useGame() {
     setCombo(comboValue);
     if (multiplier > maxMultiplierRef.current) {
       maxMultiplierRef.current = multiplier;
-      announce(`Combo times ${multiplier}.`);
+      announce(tr('announce.combo', { multiplier }));
     }
     let dx = 0, dy = 0;
     if (animMode === 'slide') {
@@ -628,7 +636,21 @@ export function useGame() {
     undoUsedRef.current = true;
     setCanUndo(false);
     audio.click(); feedback(12);
-    showToast('Last move undone · one undo per level');
+    showToast(tr('toast.lastMoveUndone'));
+  }
+
+  /**
+   * Losing the last heart ends the day's attempt. It is saved as the dialog
+   * opens, not when a button is pressed, so reloading cannot dodge it.
+   */
+  function recordDailyDefeat() {
+    const current = saveRef.current;
+    dailyBeforeFailRef.current = current.daily;
+    const next = recordDailyResult(current, levelCfg.date || dailyDate(), {
+      cleared: false, score: scoreRef.current, stars: 0, moves: movesRef.current,
+    });
+    saveRef.current = next;
+    setSave(next);
   }
 
   function onArrowClick(arrow) {
@@ -644,7 +666,7 @@ export function useGame() {
     if (eraserMode) {
       if ((saveRef.current.powerups.eraser || 0) <= 0) {
         setEraserMode(false);
-        showToast('Out of Erasers! Get free ones in the menu 🎁');
+        showToast(tr('toast.outOfErasers'));
         return;
       }
       captureMoveSnapshot();
@@ -654,7 +676,7 @@ export function useGame() {
       powerupsUsedRef.current += 1;
       emit('powerup_use', { powerup: 'eraser', level: levelIndex });
       removeArrowById(arrow.id, 'erase');
-      showToast('Erased!');
+      showToast(tr('toast.erased'));
       return;
     }
     captureMoveSnapshot();
@@ -674,11 +696,11 @@ export function useGame() {
     if (!relaxed) {
       heartsRef.current = nh; setHearts(nh);
     }
-    showToast(relaxed ? 'Relaxed mode — no heart lost' : blocker?.cage ? 'Blocked by cage! −1 ❤️' : 'Wrong Click! −1 ❤️');
+    showToast(tr(relaxed ? 'toast.relaxed' : blocker?.cage ? 'toast.blockedByCage' : 'toast.wrongClick'));
     announce(
       relaxed
-        ? 'Blocked. No heart lost in practice mode.'
-        : `Wrong tap. ${nh} ${nh === 1 ? 'heart' : 'hearts'} left.`,
+        ? tr('announce.blockedRelaxed')
+        : tr(nh === 1 ? 'announce.wrongTapOne' : 'announce.wrongTap', { hearts: nh }),
       { assertive: true },
     );
     if (!relaxed && nh <= 0) {
@@ -693,6 +715,7 @@ export function useGame() {
       setEraserMode(false);
       heartsTimerRef.current = schedule(() => {
         heartsTimerRef.current = null;
+        if (mode === 'daily') recordDailyDefeat();
         setModal('hearts'); audio.lose();
       }, 720);
     }
@@ -705,7 +728,7 @@ export function useGame() {
       modal, eraserMode, isGenerating, useHint, toggleEraser, useWand, toggleGuides, restartLevel, undoMove,
       zoomCenter, fitScreen, goToMenu,
       resume: () => { setModal(null); audio.click(); },
-      cancelEraser: () => { setEraserMode(false); audio.click(); showToast('Eraser cancelled'); },
+      cancelEraser: () => { setEraserMode(false); audio.click(); showToast(tr('toast.eraserCancelled')); },
     },
   });
 
@@ -713,15 +736,15 @@ export function useGame() {
   function useHint() {
     if (modal || inputLockedRef.current) return;
     dismissCoach();
-    if (saveRef.current.powerups.hint <= 0) { showToast('Out of Hints! Get free ones in the menu 🎁'); return; }
+    if (saveRef.current.powerups.hint <= 0) { showToast(tr('toast.outOfHints')); return; }
     const free = findFreeArrows(arrowsRef.current, size, { cage });
-    if (!free.length) { showToast('No free arrow — try Eraser!'); return; }
+    if (!free.length) { showToast(tr('toast.noFreeArrow')); return; }
     const pick = free[0];
     setSave(prev => ({ ...prev, powerups: { ...prev.powerups, hint: Math.max(0, prev.powerups.hint - 1) } }));
     powerupsUsedRef.current += 1;
     emit('powerup_use', { powerup: 'hint', level: levelIndex });
     setHintId(pick.id); audio.hint();
-    announce(`Hint shown on an arrow. ${Math.max(0, saveRef.current.powerups.hint - 1)} hints left.`);
+    announce(tr('announce.hint', { hints: Math.max(0, saveRef.current.powerups.hint - 1) }));
     // Pan to the hinted arrow
     const head = pick.cells[pick.cells.length - 1];
     const cx = (head[1] + 0.5) * CELL, cy = (head[0] + 0.5) * CELL;
@@ -737,23 +760,23 @@ export function useGame() {
   function toggleEraser() {
     if (modal || inputLockedRef.current) return;
     dismissCoach();
-    if (eraserMode) { setEraserMode(false); showToast('Eraser cancelled'); announce('Eraser cancelled.'); return; }
-    if (saveRef.current.powerups.eraser <= 0) { showToast('Out of Erasers! Get free ones in the menu 🎁'); return; }
+    if (eraserMode) { setEraserMode(false); showToast(tr('toast.eraserCancelled')); announce(tr('announce.eraserCancelled')); return; }
+    if (saveRef.current.powerups.eraser <= 0) { showToast(tr('toast.outOfErasers')); return; }
     // The charge is deducted in onArrowClick only after a real erase.
-    setEraserMode(true); audio.click(); showToast('Eraser ready — tap any arrow!');
-    announce('Eraser ready. Tap any arrow to remove it.');
+    setEraserMode(true); audio.click(); showToast(tr('toast.eraserReady'));
+    announce(tr('announce.eraserReady'));
   }
   function useWand() {
     if (modal || inputLockedRef.current) return;
     dismissCoach();
-    if (saveRef.current.powerups.wand <= 0) { showToast('Out of Wands! Get free ones in the menu 🎁'); return; }
+    if (saveRef.current.powerups.wand <= 0) { showToast(tr('toast.outOfWands')); return; }
     const picks = []; let rem = [...arrowsRef.current];
     for (let i = 0; i < 3; i++) {
       const free = findFreeArrows(rem, size, { cage });
       if (!free.length) break;
       picks.push(free[0]); rem = rem.filter(a => a.id !== free[0].id);
     }
-    if (!picks.length) { showToast('No free arrows for the Wand'); return; }
+    if (!picks.length) { showToast(tr('toast.noWandTarget')); return; }
     // Wand removes several arrows on a timer, so its multi-step batch is not
     // compatible with the one-step direct-tap recovery snapshot.
     lastMoveSnapshotRef.current = null;
@@ -763,7 +786,7 @@ export function useGame() {
     powerupsUsedRef.current += 1;
     emit('powerup_use', { powerup: 'wand', level: levelIndex });
     audio.wand();
-    announce(`Wand used. Removing ${picks.length} ${picks.length === 1 ? 'arrow' : 'arrows'}.`);
+    announce(tr(picks.length === 1 ? 'announce.wandOne' : 'announce.wand', { arrows: picks.length }));
     picks.forEach((a, i) => schedule(() => {
       if (!inputLockedRef.current) removeArrowById(a.id, 'slide');
     }, i * 430));
@@ -775,10 +798,17 @@ export function useGame() {
 
   function revive() {
     if (revived) return;
+    if (mode === 'daily' && dailyBeforeFailRef.current) {
+      // The same attempt continues, so the defeat no longer stands.
+      const next = { ...saveRef.current, daily: dailyBeforeFailRef.current };
+      dailyBeforeFailRef.current = null;
+      saveRef.current = next;
+      setSave(next);
+    }
     inputLockedRef.current = false;
     setRevived(true); heartsRef.current = 2; setHearts(2);
-    setModal(null); audio.heart(); showToast('Revived with 2 hearts! ❤️');
-    announce('Revived with 2 hearts.');
+    setModal(null); audio.heart(); showToast(tr('toast.revived'));
+    announce(tr('announce.revived'));
   }
   function nextLevel() {
     audio.click();
@@ -814,7 +844,7 @@ export function useGame() {
   async function shareToday() {
     const nav = typeof navigator !== 'undefined' ? navigator : null;
     const result = await shareResult(nav, localeRef.current, shareSummary);
-    if (result.method === 'failed') setToast(t(localeRef.current, 'common.shareFailed'));
+    if (result.method === 'failed') showToast(tr('common.shareFailed'));
     return result;
   }
 
@@ -874,8 +904,8 @@ export function useGame() {
   const shareSummary = buildShareSummary({
     levelIndex,
     daily: mode === 'daily',
-    dateString: mode === 'daily' ? today : null,
-    stars: hearts,
+    dateString: mode === 'daily' ? (levelCfg.date || today) : null,
+    stars: starsForRun({ hearts, relaxed: save.relaxed === true, revived }),
     score,
     moves,
     hearts,
