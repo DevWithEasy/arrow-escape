@@ -52,7 +52,7 @@ export default defineConfig({
   ],
   server: {
     host: '0.0.0.0',
-    port: 5173,
+    port: 3000,
     allowedHosts: true,
     // Vite already sends `no-cache`, but an intermediate cache that ignores it
     // can serve one stale module next to a fresh one. Because every source file
