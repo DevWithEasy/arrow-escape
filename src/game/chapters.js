@@ -10,7 +10,7 @@ export const CHAPTERS = Object.freeze([
   }),
   Object.freeze({
     id: 'meadow', name: 'Meadow', from: 11, to: 30,
-    theme: 'chapter-meadow', accent: '#4d7c0f',
+    theme: 'chapter-meadow', accent: '#15803d',
     purpose: 'Establish scanning, order and the first rescue decisions.',
   }),
   Object.freeze({
@@ -25,12 +25,12 @@ export const CHAPTERS = Object.freeze([
   }),
   Object.freeze({
     id: 'summit', name: 'Summit', from: 86, to: 99,
-    theme: 'chapter-summit', accent: '#4338ca',
+    theme: 'chapter-summit', accent: '#be123c',
     purpose: 'Combine every learned mechanic before the final challenge.',
   }),
   Object.freeze({
     id: 'legend', name: 'Legend', from: 100, to: 100,
-    theme: 'chapter-legend', accent: '#a5b4fc',
+    theme: 'chapter-legend', accent: '#fbbf24',
     purpose: 'Deliver a readable final generated challenge.',
   }),
 ]);

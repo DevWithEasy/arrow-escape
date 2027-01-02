@@ -31,16 +31,16 @@ export function arrowGeometry(arrow) {
   const pts = arrow.cells.map(([r, c]) => [(c + 0.5) * CELL, (r + 0.5) * CELL]);
   const head = pts[pts.length - 1];
   // Stop rounding before the head: a short straight neck gives a clean,
-  // centered join between the slender shaft and the arrowhead.
-  const neck = [head[0] - DIRS[arrow.dir].dc * CELL * 0.28,
-    head[1] - DIRS[arrow.dir].dr * CELL * 0.28];
+  // centered join between the sculpted shaft and the arrowhead.
+  const neck = [head[0] - DIRS[arrow.dir].dc * CELL * 0.24,
+    head[1] - DIRS[arrow.dir].dr * CELL * 0.24];
   const d = `${smoothPath([...pts.slice(0, -1), neck])} L ${head[0]} ${head[1]}`;
   const { dr, dc } = DIRS[arrow.dir];
   const vx = dc, vy = dr; // in xy: x=col, y=row
-  const tip = [head[0] + vx * CELL * 0.36, head[1] + vy * CELL * 0.36];
-  const base = [head[0] - vx * CELL * 0.04, head[1] - vy * CELL * 0.04];
+  const tip = [head[0] + vx * CELL * 0.37, head[1] + vy * CELL * 0.37];
+  const base = [head[0] - vx * CELL * 0.08, head[1] - vy * CELL * 0.08];
   const px = -vy, py = vx;
-  const w = CELL * 0.128;
+  const w = CELL * 0.21;
   const p1 = [base[0] + px * w, base[1] + py * w];
   const p2 = [base[0] - px * w, base[1] - py * w];
   const geometry = { pts, d, head, tip, headPoints: `${tip[0]},${tip[1]} ${p1[0]},${p1[1]} ${p2[0]},${p2[1]}` };
@@ -48,8 +48,8 @@ export function arrowGeometry(arrow) {
   return geometry;
 }
 
-// Thin colorful arrows — the visible
-// stroke is slim, but the invisible hit path stays fat for easy tapping.
+// Tactile 3D puzzle arrows: under-bevel shadow + vibrant body + top specular
+// highlight, while keeping a fat invisible hit path for effortless tapping.
 export const ArrowShape = React.memo(function ArrowShape({ arrow, color, onSelect, className, hit = true, locale = 'en' }) {
   const g = arrowGeometry(arrow);
   const interactive = hit && typeof onSelect === 'function';
@@ -61,6 +61,7 @@ export const ArrowShape = React.memo(function ArrowShape({ arrow, color, onSelec
       select();
     }
   };
+  const shaftWidth = CELL * 0.21;
   return (
     <g
       className={interactive ? [className, 'arrow-interactive'].filter(Boolean).join(' ') : className}
@@ -71,8 +72,18 @@ export const ArrowShape = React.memo(function ArrowShape({ arrow, color, onSelec
       onKeyDown={handleKeyDown}
       style={interactive ? { cursor: 'pointer' } : undefined}
     >
-      <path d={g.d} fill="none" stroke={color} strokeWidth={CELL * 0.088} strokeLinecap="round" strokeLinejoin="round" />
-      <polygon points={g.headPoints} fill={color} stroke={color} strokeWidth="0.6" strokeLinejoin="round" />
+      {/* 3D under-bevel drop shadow */}
+      <g transform="translate(0 2.5)" opacity="0.26" aria-hidden="true">
+        <path d={g.d} fill="none" stroke="#0f172a" strokeWidth={shaftWidth + 1} strokeLinecap="round" strokeLinejoin="round" />
+        <polygon points={g.headPoints} fill="#0f172a" stroke="#0f172a" strokeWidth="1.8" strokeLinejoin="round" />
+      </g>
+      {/* Main solid slider body */}
+      <path d={g.d} fill="none" stroke={color} strokeWidth={shaftWidth} strokeLinecap="round" strokeLinejoin="round" />
+      <polygon points={g.headPoints} fill={color} stroke={color} strokeWidth="1.6" strokeLinejoin="round" />
+      {/* Top glossy highlight */}
+      <g transform="translate(0 -0.9)" opacity="0.34" aria-hidden="true">
+        <path d={g.d} fill="none" stroke="#ffffff" strokeWidth={CELL * 0.062} strokeLinecap="round" strokeLinejoin="round" />
+      </g>
       {hit && <path className="arrow-hit" d={g.d} fill="none" stroke="transparent" strokeWidth="48" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />}
     </g>
   );
@@ -100,12 +111,12 @@ function useReducedMotion() {
 }
 
 const SPARKLE_PARTICLES = [
-  { x: -18, y: -8, r: 2.2, delay: 0, duration: 520 },
-  { x: 15, y: -17, r: 1.8, delay: 60, duration: 580 },
-  { x: 22, y: 4, r: 2.5, delay: 120, duration: 540 },
-  { x: -12, y: 17, r: 1.6, delay: 90, duration: 620 },
-  { x: 4, y: -24, r: 1.4, delay: 160, duration: 500 },
-  { x: -25, y: 8, r: 1.5, delay: 180, duration: 600 },
+  { x: -18, y: -8, r: 2.6, delay: 0, duration: 520 },
+  { x: 15, y: -17, r: 2.2, delay: 60, duration: 580 },
+  { x: 22, y: 4, r: 2.9, delay: 120, duration: 540 },
+  { x: -12, y: 17, r: 2.0, delay: 90, duration: 620 },
+  { x: 4, y: -24, r: 1.8, delay: 160, duration: 500 },
+  { x: -25, y: 8, r: 2.0, delay: 180, duration: 600 },
 ];
 
 export function ArrowSparkles({ arrow, mode = 'slide', color: colorProp }) {
@@ -119,7 +130,7 @@ export function ArrowSparkles({ arrow, mode = 'slide', color: colorProp }) {
           cx={particle.x}
           cy={particle.y}
           r={particle.r}
-          fill={index % 2 ? '#fff' : mode === 'erase' ? '#f472b6' : colorProp || arrow.color}
+          fill={index % 2 ? '#ffffff' : mode === 'erase' ? '#f472b6' : colorProp || arrow.color}
           style={{ animationDelay: `${particle.delay}ms`, animationDuration: `${particle.duration}ms` }}
         />
       ))}
@@ -143,7 +154,7 @@ export function CoachMark({ arrow }) {
         height={Math.max(...ys) - Math.min(...ys) + padding * 2}
         rx={CELL * 0.25}
         className="coach-ring"
-        fill="none" stroke="#f59e0b" strokeWidth="3" strokeDasharray="8 6"
+        fill="rgba(245, 158, 11, 0.08)" stroke="#f59e0b" strokeWidth="3.2" strokeDasharray="8 6"
       />
     </g>
   );
@@ -196,14 +207,14 @@ export function ExitingArrow({ arrow, dx, dy, mode, color: colorProp }) {
     <g pointerEvents="none">
       <path ref={pathRef} d={g.d} fill="none" stroke="none" />
       {length > 0 && <>
-        <path className="exit-arrow-path" d={route} fill="none" stroke={color} strokeWidth={CELL * 0.088}
+        <path className="exit-arrow-path" d={route} fill="none" stroke={color} strokeWidth={CELL * 0.21}
           strokeLinecap="round" strokeLinejoin="round" strokeDasharray={`${length} ${travel + length + 10}`}>
           <animate ref={bodyAnimation} begin="indefinite" attributeName="stroke-dashoffset" from="0" to={-travel} dur={`${ESCAPE_MS}ms`} fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.2 0.1 0.65 1" />
         </path>
         <g>
           <animateTransform ref={headAnimation} begin="indefinite" attributeName="transform" type="translate" from="0 0"
             to={`${dc * travel} ${dr * travel}`} dur={`${ESCAPE_MS}ms`} fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.2 0.1 0.65 1" />
-          <polygon points={g.headPoints} fill={color} stroke={color} strokeWidth="0.6" strokeLinejoin="round" />
+          <polygon points={g.headPoints} fill={color} stroke={color} strokeWidth="1.6" strokeLinejoin="round" />
         </g>
       </>}
       <ArrowSparkles arrow={arrow} mode={mode} color={color} />

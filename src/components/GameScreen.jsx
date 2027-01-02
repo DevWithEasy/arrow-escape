@@ -43,7 +43,7 @@ export function GameScreen({ game }) {
       const index = Math.abs(Number(arrow.id) || 0) % COLORBLIND_PALETTE.length;
       return COLORBLIND_PALETTE[index];
     }
-    if (save.monochrome !== false) return MONOCHROME_COLOR;
+    if (save.monochrome === true) return '#f8fafc';
     return arrow.color;
   }
 
@@ -74,7 +74,7 @@ export function GameScreen({ game }) {
       />
 
       {/* Board */}
-      <div ref={boardRef} data-board className={`board-surface game-board relative flex-1 overflow-hidden dot-bg touch-none ${eraserMode ? 'cursor-crosshair' : ''} ${shakeId != null ? 'board-shake' : ''}`}
+      <div ref={boardRef} data-board className={`board-surface game-board w-full max-w-4xl mx-auto relative flex-1 overflow-hidden dot-bg touch-none ${eraserMode ? 'cursor-crosshair' : ''} ${shakeId != null ? 'board-shake' : ''}`}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
         <div ref={boardTransformRef} className="board-transform absolute left-0 top-0" style={{ width: boardPx, height: boardPx, transform: `translate3d(${viewRef.current.tx}px, ${viewRef.current.ty}px, 0) scale(${viewRef.current.scale})`, transformOrigin: '0 0' }}>
           <svg data-board-svg width={boardPx} height={boardPx} viewBox={`0 0 ${boardPx} ${boardPx}`} className="block overflow-visible">
@@ -82,7 +82,7 @@ export function GameScreen({ game }) {
             <DotGrid cells={activeCells} />
             {/* Optional grid lines (Ruler mode) */}
             {showGuides && (
-              <g stroke="#e2e8f0" strokeWidth="1">
+              <g stroke={save.highContrast ? '#cbd5e1' : 'rgba(148, 163, 184, 0.18)'} strokeWidth="1">
                 {Array.from({ length: size + 1 }, (_, i) => <line key={`v${i}`} x1={i * CELL} y1="0" x2={i * CELL} y2={boardPx} />)}
                 {Array.from({ length: size + 1 }, (_, i) => <line key={`h${i}`} x1="0" y1={i * CELL} x2={boardPx} y2={i * CELL} />)}
               </g>
@@ -96,7 +96,7 @@ export function GameScreen({ game }) {
               const isFlash = flashId === a.id;
               const isShake = shakeId === a.id;
               const isHint = hintId === a.id;
-              const color = isFlash ? '#ef4444' : isHint ? '#22c55e' : getArrowColor(a);
+              const color = isFlash ? '#fb7185' : isHint ? '#4ade80' : getArrowColor(a);
               const cls = `${isShake ? 'animate-shake' : ''} ${isHint ? 'animate-hint' : ''}`;
               return <ArrowShape key={a.id} arrow={a} color={color} className={cls} onSelect={selectArrow} locale={locale} />;
             })}
@@ -127,7 +127,7 @@ export function GameScreen({ game }) {
             )}
             {/* Floating score */}
             {floating.map(f => (
-              <text key={f.id} x={f.x} y={f.y} textAnchor="middle" fontSize="19" fontWeight="800" fill="#16a34a" className="animate-float-up" style={{ pointerEvents: 'none' }}>{f.text}</text>
+              <text key={f.id} x={f.x} y={f.y} textAnchor="middle" fontSize="19" fontWeight="800" fill={save.highContrast ? '#14532d' : '#4ade80'} className="animate-float-up" style={{ pointerEvents: 'none' }}>{f.text}</text>
             ))}
           </svg>
         </div>

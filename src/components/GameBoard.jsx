@@ -5,13 +5,40 @@ import { Sheep, Penguin } from './Animals.jsx';
 
 export const DotGrid = React.memo(function DotGrid({ cells }) {
   // Hundreds of SVG circle nodes force extra style/layout work on every board
-  // commit. A single cached path preserves the exact same dots with one node.
-  const d = useMemo(() => cells.map(([r, c]) => {
-    const x = (c + 0.5) * CELL;
-    const y = (r + 0.5) * CELL;
-    return `M ${x - 1.6} ${y} a 1.6 1.6 0 1 0 3.2 0 a 1.6 1.6 0 1 0 -3.2 0`;
-  }).join(' '), [cells]);
-  return <path className="board-cell-dot" d={d} aria-hidden="true" pointerEvents="none" />;
+  // commit. Two cached paths preserve the sculpted tile sockets and center
+  // pivot dots while adding virtually zero DOM overhead.
+  const { slotsPath, dotsPath } = useMemo(() => {
+    const pad = 2.5;
+    const size = CELL - pad * 2;
+    const r = 9;
+    const slots = [];
+    const dots = [];
+    for (const [row, col] of cells) {
+      const sx = col * CELL + pad;
+      const sy = row * CELL + pad;
+      slots.push(
+        `M ${sx + r} ${sy}`
+        + ` h ${size - r * 2}`
+        + ` a ${r} ${r} 0 0 1 ${r} ${r}`
+        + ` v ${size - r * 2}`
+        + ` a ${r} ${r} 0 0 1 ${-r} ${r}`
+        + ` h ${-(size - r * 2)}`
+        + ` a ${r} ${r} 0 0 1 ${-r} ${-r}`
+        + ` v ${-(size - r * 2)}`
+        + ` a ${r} ${r} 0 0 1 ${r} ${-r} z`,
+      );
+      const x = (col + 0.5) * CELL;
+      const y = (row + 0.5) * CELL;
+      dots.push(`M ${x - 2} ${y} a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0`);
+    }
+    return { slotsPath: slots.join(' '), dotsPath: dots.join(' ') };
+  }, [cells]);
+  return (
+    <g aria-hidden="true" pointerEvents="none">
+      <path className="board-cell-slot" d={slotsPath} />
+      <path className="board-cell-dot" d={dotsPath} />
+    </g>
+  );
 });
 
 export const SightLines = React.memo(function SightLines({ arrows, size, enabled, getColor }) {
@@ -22,7 +49,7 @@ export const SightLines = React.memo(function SightLines({ arrows, size, enabled
     const { dr, dc } = DIRS[a.dir];
     const x2 = (head[1] + 0.5) * CELL + dc * (steps + 0.4) * CELL;
     const y2 = (head[0] + 0.5) * CELL + dr * (steps + 0.4) * CELL;
-    return <line key={`g${a.id}`} x1={(head[1] + 0.5) * CELL} y1={(head[0] + 0.5) * CELL} x2={x2} y2={y2} stroke={getColor ? getColor(a) : a.color} strokeWidth="1.8" strokeDasharray="5 6" opacity="0.3" pointerEvents="none" />;
+    return <line key={`g${a.id}`} x1={(head[1] + 0.5) * CELL} y1={(head[0] + 0.5) * CELL} x2={x2} y2={y2} stroke={getColor ? getColor(a) : a.color} strokeWidth="2.2" strokeDasharray="5 6" opacity="0.38" pointerEvents="none" />;
   })}</>;
 });
 
@@ -40,12 +67,12 @@ export const RescueCage = React.memo(function RescueCage({ cage, animal, isCompl
       {/* Floor glow that pulses once the animal is free. */}
       {isComplete && (
         <ellipse cx={x + w / 2} cy={y + h - 6} rx={w * 0.46} ry={10}
-          fill="rgba(21,128,61,0.18)" className="animate-victory" />
+          fill="rgba(21,128,61,0.22)" className="animate-victory" />
       )}
-      <rect x={x} y={y} width={w} height={h} rx="10" fill="rgba(255,255,255,0.45)" stroke="#475569" strokeWidth="4" />
+      <rect x={x} y={y} width={w} height={h} rx="12" fill="rgba(15, 23, 42, 0.72)" stroke="#64748b" strokeWidth="4.5" />
       {/* Rivets give the cage a physical, manufactured feel. */}
-      {[[x + 5, y + 5], [x + w - 5, y + 5], [x + 5, y + h - 5], [x + w - 5, y + h - 5]].map(([rx, ry], i) => (
-        <circle key={i} cx={rx} cy={ry} r="2.6" fill="#94a3b8" />
+      {[[x + 6, y + 6], [x + w - 6, y + 6], [x + 6, y + h - 6], [x + w - 6, y + h - 6]].map(([rx, ry], i) => (
+        <circle key={i} cx={rx} cy={ry} r="2.8" fill="#64748b" />
       ))}
       <g className="rescue-cage-bars" style={{ opacity: isComplete ? 0.25 : 1, transition: 'opacity .5s ease' }}>
         {fixedBars.map(bx => <line key={bx} x1={bx} y1={y + 4} x2={bx} y2={y + h - 4} stroke="#94a3b8" strokeWidth="3" />)}

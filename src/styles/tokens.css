@@ -6,52 +6,52 @@
    ========================================================================== */
 
 :root {
-  /* ---- Surfaces ------------------------------------------------------- */
-  --surface-canvas: #f8fafc;
-  --surface-raised: #ffffff;
-  --surface-sunken: #f1f5f9;
-  --surface-overlay: rgba(15, 23, 42, 0.45);
-  --surface-board: #ffffff;
+  /* ---- Surfaces (Midnight Arcade) ------------------------------------ */
+  --surface-canvas: #090f1d;
+  --surface-raised: #111a2e;
+  --surface-sunken: #19243d;
+  --surface-overlay: rgba(4, 8, 18, 0.72);
+  --surface-board: #0d1526;
 
   /* ---- Ink ------------------------------------------------------------ */
-  --ink-strong: #0f172a;
-  --ink: #1e293b;
-  --ink-muted: #475569;
-  --ink-faint: #64748b;
-  --ink-inverse: #ffffff;
+  --ink-strong: #f8fafc;
+  --ink: #e2e8f0;
+  --ink-muted: #cbd5e1;
+  --ink-faint: #94a3b8;
+  --ink-inverse: #07111e;
 
-  /* ---- Accent --------------------------------------------------------- */
-  --accent: #4338ca;
-  --accent-strong: #3730a3;
-  --accent-soft: #eef2ff;
-  --accent-ink: #ffffff;
+  /* ---- Accent (Electric Teal) ----------------------------------------- */
+  --accent: #2dd4bf;
+  --accent-strong: #14b8a6;
+  --accent-soft: #0f3338;
+  --accent-ink: #042422;
 
   /* ---- Semantic ------------------------------------------------------- */
-  --success: #15803d;
-  --success-soft: #dcfce7;
-  --success-ink: #052e16;
-  --danger: #b91c1c;
-  --danger-soft: #fee2e2;
-  --danger-ink: #450a0a;
-  --warning: #b45309;
-  --warning-strong: #c2410c;
-  --warning-soft: #fef3c7;
-  --warning-ink: #451a03;
-  --info: #0369a1;
-  --info-soft: #e0f2fe;
+  --success: #4ade80;
+  --success-soft: #0d3324;
+  --success-ink: #bbf7d0;
+  --danger: #fb7185;
+  --danger-soft: #3b1222;
+  --danger-ink: #fecdd3;
+  --warning: #fbbf24;
+  --warning-strong: #f59e0b;
+  --warning-soft: #382208;
+  --warning-ink: #fef08a;
+  --info: #38bdf8;
+  --info-soft: #0c2942;
 
   /* Translucent surfaces — declared explicitly because CSS custom properties
      cannot be alpha-composed by Tailwind's opacity modifiers. */
-  --surface-raised-translucent: rgba(255, 255, 255, 0.95);
-  --ink-strong-translucent: rgba(15, 23, 42, 0.95);
-  --ink-strong-soft: rgba(15, 23, 42, 0.85);
-  --border-subtle-soft: rgba(226, 232, 240, 0.7);
+  --surface-raised-translucent: rgba(17, 26, 46, 0.94);
+  --ink-strong-translucent: rgba(248, 250, 252, 0.95);
+  --ink-strong-soft: rgba(248, 250, 252, 0.85);
+  --border-subtle-soft: rgba(51, 72, 115, 0.7);
 
   /* ---- Borders -------------------------------------------------------- */
-  --border-subtle: #e2e8f0;      /* decorative: card edges, dividers */
-  --border-strong: #cbd5e1;      /* decorative: hover emphasis */
-  --border-control: #64748b;     /* interactive control outline — 4.76:1 on white */
-  --border-focus: #4338ca;
+  --border-subtle: #22314f;      /* decorative: card edges, dividers */
+  --border-strong: #334873;      /* decorative: hover emphasis */
+  --border-control: #6f83a6;     /* interactive control outline — >4.2:1 on raised */
+  --border-focus: #2dd4bf;
 
   /* ---- Radii ---------------------------------------------------------- */
   --radius-xs: 6px;
@@ -63,11 +63,11 @@
   --radius-full: 999px;
 
   /* ---- Shadows -------------------------------------------------------- */
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.10), 0 2px 4px rgba(15, 23, 42, 0.06);
-  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.16), 0 4px 10px rgba(15, 23, 42, 0.08);
-  --shadow-xl: 0 24px 48px rgba(15, 23, 42, 0.22), 0 8px 16px rgba(15, 23, 42, 0.10);
+  --shadow-xs: 0 2px 4px rgba(2, 6, 18, 0.35);
+  --shadow-sm: 0 3px 8px rgba(2, 6, 18, 0.45), 0 1px 2px rgba(2, 6, 18, 0.3);
+  --shadow-md: 0 8px 18px rgba(2, 6, 18, 0.55), 0 2px 6px rgba(2, 6, 18, 0.35);
+  --shadow-lg: 0 16px 32px rgba(2, 6, 18, 0.65), 0 6px 14px rgba(2, 6, 18, 0.4);
+  --shadow-xl: 0 26px 52px rgba(2, 6, 18, 0.75), 0 10px 20px rgba(2, 6, 18, 0.45);
 
   /* ---- Type scale (rem so browser font-size settings scale the UI) ---- */
   --text-2xs: 0.625rem;   /* 10px */
@@ -93,8 +93,9 @@
      `system-ui` has no Bengali glyphs the text would otherwise fall back to a
      mismatched face with broken conjuncts and clipped ascenders. */
   --font-bengali: "Noto Sans Bengali", "Hind Siliguri", "Hind", "Nirmala UI", "Vrinda";
-  --font-ui: "Geist Mono", ui-monospace, system-ui, -apple-system, "Segoe UI", Roboto, var(--font-bengali), Helvetica, Arial, monospace;
-  --font-display: "Geist Mono", ui-monospace, system-ui, -apple-system, "Segoe UI", Roboto, var(--font-bengali), Helvetica, Arial, monospace;
+  --font-ui: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, var(--font-bengali), Helvetica, Arial, sans-serif;
+  --font-display: "Fredoka", "Plus Jakarta Sans", ui-rounded, system-ui, -apple-system, var(--font-bengali), sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* ---- Spacing scale -------------------------------------------------- */
   --space-1: 0.25rem;
@@ -140,13 +141,12 @@
 
   /* ---- Board geometry ------------------------------------------------- */
   --board-cell: 46px;
-  --board-dot: #e2e8f0;
+  --board-dot: #263859;
 }
 
 /* --------------------------------------------------------------------------
-   High contrast variant — every token that affects legibility is pushed to a
-   stronger value. Consumers read the same token names, so no component logic
-   changes between themes.
+   High contrast variant — crisp high-legibility light theme for users who
+   enable High Contrast in settings.
    -------------------------------------------------------------------------- */
 .high-contrast {
   --surface-canvas: #ffffff;
@@ -168,10 +168,16 @@
 
   --success: #14532d;
   --success-soft: #bbf7d0;
+  --success-ink: #052e16;
   --danger: #7f1d1d;
   --danger-soft: #fecaca;
+  --danger-ink: #450a0a;
   --warning: #78350f;
+  --warning-strong: #92400e;
   --warning-soft: #fde68a;
+  --warning-ink: #451a03;
+  --info: #0369a1;
+  --info-soft: #e0f2fe;
 
   --border-subtle: #64748b;
   --border-strong: #475569;

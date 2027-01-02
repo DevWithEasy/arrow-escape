@@ -11,9 +11,9 @@ export const DIRS = [
 ];
 
 export const PALETTE = [
-  '#ef4444', '#f97316', '#f59e0b', '#84cc16', '#22c55e', '#14b8a6',
-  '#06b6d4', '#3b82f6', '#6366f1', '#8b5cf6', '#ec4899', '#f43f5e',
-  '#0ea5e9', '#10b981', '#eab308', '#a855f7',
+  '#fb7185', '#fb923c', '#fbbf24', '#a3e635', '#34d399', '#2dd4bf',
+  '#22d3ee', '#38bdf8', '#60a5fa', '#a78bfa', '#f472b6', '#f87171',
+  '#4ade80', '#facc15', '#c084fc', '#fda4af',
 ];
 
 export function mulberry32(seed) {
@@ -238,7 +238,7 @@ function getInwardDirs(cellKey, size, active, cage) {
 // Everything candidates share while a board is being filled. Cell directions
 // and rays never change, so they are computed once; occupancy is updated per
 // placement instead of being rebuilt for every random attempt.
-function createCandidateContext(active, size, cage) {
+function createCandidateContext(active, size, cage, target = 10) {
   const inwardByCell = new Array(size * size);
   // 1 = on the board and unoccupied. The path walk probes this many thousands
   // of times per level, where a typed array is much cheaper than hash lookups.
@@ -248,7 +248,7 @@ function createCandidateContext(active, size, cage) {
     inwardByCell[k] = getInwardDirs(k, size, active, cage);
   }
   return {
-    active, size, cage, inwardByCell, open,
+    active, size, cage, target, inwardByCell, open,
     emptyCells: [...active],
     raysByCell: new Array(size * size), // cell -> indexes of rays crossing it
     rayKeys: [],
@@ -274,38 +274,40 @@ function placeInContext(context, arrow) {
   rayKeys.push(keys);
   rayIsFree.push(true);
   context.emptyCells = context.emptyCells.filter(k => open[k]);
-  context.freeRayCells = rayKeys.filter((ray, i) => rayIsFree[i] && ray.length);
+  context.freeRayCells = rayKeys
+    .map((ray, i) => (rayIsFree[i] ? ray.filter(k => open[k]) : []))
+    .filter(ray => ray.length > 0);
 }
 
 function genCandidate(rng, occupied, difficulty, context, strictMask) {
-  const { size, active, cage, emptyCells, freeRayCells, inwardByCell, raysByCell, rayIsFree, open } = context;
+  const { size, active, cage, target, emptyCells, freeRayCells, inwardByCell, raysByCell, rayIsFree, open } = context;
   if (!emptyCells.length) return null;
   const d01 = Math.max(0, Math.min(1, difficulty || 0));
-  // Avoid outward edge-pointing heads: they create obvious free exits on move 1.
-  // Instead pick any open cell and prefer directions that cut deep across the
-  // board so later arrows can wrap over and lock their exit paths.
+  // Lock existing free exit corridors aggressively so very few arrows are
+  // free on move 1 and every board forms a deep dependency chain.
   let headKey = emptyCells[Math.floor(rng() * emptyCells.length)];
-  if (freeRayCells.length && rng() < 0.05 + 0.7 * d01) {
+  if (freeRayCells.length && rng() < 0.34 + 0.58 * d01) {
     const ray = freeRayCells[Math.floor(rng() * freeRayCells.length)];
     headKey = ray[Math.floor(rng() * ray.length)];
   }
   const hr = Math.floor(headKey / size), hc = headKey % size;
   const inward = inwardByCell[headKey] || getInwardDirs(headKey, size, active, cage);
-  const dir = (inward.length && rng() < 0.85 + 0.13 * d01)
+  const dir = (inward.length && rng() < 0.90 + 0.09 * d01)
     ? inward[Math.floor(rng() * inward.length)]
     : Math.floor(rng() * 4);
 
-  // Winding, knotted arrows packed tightly across the board: longer bodies with
-  // more bends make exit paths much harder to spot at a glance.
+  // Longer, tighter coiled bodies weave around neighbours and intercept more
+  // exit rays, capped by board capacity so dense masks stay cleanly solvable.
   let minL, maxL;
   if (size <= 10) { minL = 3; maxL = 6; }
   else if (size <= 14) { minL = 4; maxL = 7; }
-  else if (size <= 18) { minL = 4; maxL = 7; }
-  else if (size <= 22) { minL = 4; maxL = 8; }
-  else { minL = 4; maxL = 8; }
-  const lenScale = 0.96 + 0.09 * d01;
-  minL = Math.max(3, Math.round(minL * lenScale));
-  maxL = Math.max(minL, Math.round(maxL * lenScale));
+  else if (size <= 18) { minL = 4; maxL = 8; }
+  else if (size <= 22) { minL = 4; maxL = 9; }
+  else { minL = 4; maxL = 9; }
+  const lenScale = 0.97 + 0.08 * d01;
+  const avgCapacity = Math.max(3, Math.floor((active.size * 0.86) / Math.max(1, target || 10)));
+  minL = Math.max(3, Math.min(avgCapacity, Math.round(minL * lenScale)));
+  maxL = Math.max(minL, Math.min(avgCapacity + 2, Math.round(maxL * lenScale)));
   let targetLen = minL + Math.floor(rng() * (maxL - minL + 1));
   targetLen = Math.min(targetLen, emptyCells.length);
   if (targetLen < 3) return null;
@@ -326,11 +328,21 @@ function genCandidate(rng, occupied, difficulty, context, strictMask) {
       if (nr < 0 || nr >= size || nc < 0 || nc >= size) continue;
       const nk = key(nr, nc, size);
       if (!open[nk] || inPath.includes(nk)) continue;
-      let score = rng() * 1.8;
+      let score = rng() * 1.5;
       // Favor tight right-angle turns so arrows coil around neighbours like a
       // knot instead of forming easy-to-scan straight sticks.
-      if (d === prevDir) score += 1.1 - 2.2 * d01;
-      else if (prevDir !== -1) score += 2.35 + 1.4 * d01;
+      if (d === prevDir) score += 0.35 - 2.4 * d01;
+      else if (prevDir !== -1) score += 2.65 + 1.55 * d01;
+      // Prefer stepping onto cells that block still-free exit corridors.
+      const stepRays = raysByCell[nk];
+      if (stepRays) {
+        for (let ri = 0; ri < stepRays.length; ri++) {
+          if (rayIsFree[stepRays[ri]]) {
+            score += 2.4 + 2.8 * d01;
+            break;
+          }
+        }
+      }
       // Wall-hugging: prefer cells whose neighbours are walls / taken / own body.
       // This packs paths tightly like a maze and avoids orphan empty cells.
       let wall = 0;
@@ -340,7 +352,7 @@ function genCandidate(rng, occupied, difficulty, context, strictMask) {
         const wk = key(wr, wc, size);
         if (!open[wk] || inPath.includes(wk)) wall++;
       }
-      score += wall * (1.5 + 0.4 * d01);
+      score += wall * (1.6 + 0.45 * d01);
       const option = { d, nr, nc, score };
       // Stable top-two selection is equivalent to the old descending sort for
       // choosing the best or runner-up, without sorting every tiny option list.
@@ -352,8 +364,8 @@ function genCandidate(rng, occupied, difficulty, context, strictMask) {
       }
     }
     if (!bestOption) break;
-    // Mostly take the best move, sometimes the runner-up for variety
-    const pick = (secondOption && rng() < 0.28 - 0.08 * d01) ? secondOption : bestOption;
+    // Mostly take the best tangled move, occasionally runner-up for variety
+    const pick = (secondOption && rng() < 0.22 - 0.08 * d01) ? secondOption : bestOption;
     path.push([pick.nr, pick.nc]); inPath.push(key(pick.nr, pick.nc, size));
     cr = pick.nr; cc = pick.nc; prevDir = pick.d;
   }
@@ -378,11 +390,11 @@ function genCandidate(rng, occupied, difficulty, context, strictMask) {
     rayLen++;
   }
 
-  // Score: strongly prefer inward long rays and paths that close an earlier
-  // arrow's open exit so very few arrows are immediately free on move 1.
-  const edgePenalty = rayLen === 0 ? -(12 + 12 * d01) : rayLen === 1 ? -(6 + 6 * d01) : 0;
-  let score = rng() * 0.5 + cells.length * (0.35 + 0.3 * d01) + rayLen * (0.6 + 1.3 * d01) + edgePenalty;
-  score += Math.min(hr, hc, size - 1 - hr, size - 1 - hc) * 0.3 * d01;
+  // Score: strongly penalize shallow edge exits, reward deep inward rays and
+  // closing currently open exit corridors so very few arrows are free on move 1.
+  const edgePenalty = rayLen === 0 ? -(22 + 24 * d01) : rayLen === 1 ? -(11 + 11 * d01) : 0;
+  let score = rng() * 0.4 + cells.length * (0.45 + 0.35 * d01) + rayLen * (0.75 + 1.45 * d01) + edgePenalty;
+  score += Math.min(hr, hc, size - 1 - hr, size - 1 - hc) * 0.45 * d01;
   const crossed = new Set();
   for (const cellKey of inPath) {
     for (const index of raysByCell[cellKey] || []) crossed.add(index);
@@ -391,7 +403,7 @@ function genCandidate(rng, occupied, difficulty, context, strictMask) {
   // merely adding another blocker to an already blocked arrow. Summed in
   // placement order so scores (and therefore seeded boards) stay reproducible.
   for (const index of [...crossed].sort((a, b) => a - b)) {
-    score += rayIsFree[index] ? 40 + 120 * d01 : 5 + 4 * d01;
+    score += rayIsFree[index] ? 85 + 175 * d01 : 6 + 4 * d01;
   }
   return { candidate, score };
 }
@@ -530,11 +542,11 @@ export function generateLevel({ size, shape = 'rect', target = 10, seed = 1, han
     const maxPlacements = target * 14 + 180;
 
     let failStreak = 0;
-    const context = createCandidateContext(active, size, cage);
+    const context = createCandidateContext(active, size, cage, target);
     while (arrows.length < target && placements < maxPlacements) {
       placements++;
       let best = null;
-      const tries = (occupied.size / active.size > 0.55 ? 60 : 32)
+      const tries = (occupied.size / active.size > 0.50 ? 62 : 34)
         + Math.round(28 * Math.max(0, Math.min(1, difficulty || 0))); // search harder as board fills / difficulty rises
       for (let t = 0; t < tries; t++) {
         const cand = genCandidate(rng, occupied, difficulty, context, strictMask);
@@ -596,7 +608,7 @@ export function endlessConfig(n, seed = Date.now()) {
   const target = Math.max(12, Math.round(size * size * maskFactor * density));
   return {
     size, shape, target, label: `Endless ${n}`,
-    difficulty: Math.max(0.25, Math.min(1, 0.25 + (n - 1) / 35)),
+    difficulty: Math.max(0.68, Math.min(1, 0.68 + (n - 1) / 30)),
     seed: (Number(seed) % 100000 || 0) + n * 131,
     strictMask: true,
   };

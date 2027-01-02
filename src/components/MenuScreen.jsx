@@ -17,9 +17,9 @@ function BrandMark() {
   return (
     <svg viewBox="0 0 64 64" className="w-full h-full" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient id="brandPurpleArrow" x1="10" y1="38" x2="46" y2="58" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#ddd6fe" />
-          <stop offset="1" stopColor="#8b5cf6" />
+        <linearGradient id="brandTealArrow" x1="10" y1="38" x2="46" y2="58" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#5eead4" />
+          <stop offset="1" stopColor="#06b6d4" />
         </linearGradient>
       </defs>
       <path
@@ -32,12 +32,12 @@ function BrandMark() {
       <path d="M44 10.5 55 19l-11 8.5V10.5Z" fill="#ffffff" />
       <path
         d="M43 34v8a6 6 0 0 1-6 6H23"
-        stroke="url(#brandPurpleArrow)"
+        stroke="url(#brandTealArrow)"
         strokeWidth="6"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M19 39 9 48l10 9V39Z" fill="url(#brandPurpleArrow)" />
+      <path d="M19 39 9 48l10 9V39Z" fill="url(#brandTealArrow)" />
     </svg>
   );
 }
@@ -52,24 +52,25 @@ function IsoArrowTile({ side }) {
     <svg viewBox="0 0 80 84" className="w-full h-full" fill="none" aria-hidden="true">
       <defs>
         <linearGradient id={`menuIsoTop${suffix}`} x1="18" y1="14" x2="64" y2="60" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#ffffff" />
-          <stop offset="1" stopColor="#e6dcff" />
+          <stop stopColor="#1e2d4d" />
+          <stop offset="1" stopColor="#111a2e" />
         </linearGradient>
         <linearGradient id={`menuIsoBase${suffix}`} x1="16" y1="36" x2="62" y2="72" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#c4b5fd" />
-          <stop offset="1" stopColor="#8b5cf6" />
+          <stop stopColor="#0f766e" />
+          <stop offset="1" stopColor="#091326" />
         </linearGradient>
         <linearGradient id={`menuIsoArrow${suffix}`} x1="24" y1="24" x2="52" y2="46" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#a78bfa" />
-          <stop offset="1" stopColor="#6d28d9" />
+          <stop stopColor="#5eead4" />
+          <stop offset="1" stopColor="#14b8a6" />
         </linearGradient>
       </defs>
-      <ellipse cx="40" cy="70" rx="24" ry="6" fill="#7c3aed" opacity=".16" />
+      <ellipse cx="40" cy="70" rx="24" ry="6" fill="#14b8a6" opacity=".24" />
       <g transform="translate(40 43) scale(1 .64) rotate(45)">
         <rect
           x="-25" y="-25" width="50" height="50" rx="12"
           fill={`url(#menuIsoBase${suffix})`}
-          stroke="#ede9fe"
+          stroke="#2dd4bf"
+          strokeOpacity=".45"
           strokeWidth="1.2"
         />
       </g>
@@ -77,7 +78,8 @@ function IsoArrowTile({ side }) {
         <rect
           x="-25" y="-25" width="50" height="50" rx="12"
           fill={`url(#menuIsoTop${suffix})`}
-          stroke="#ffffff"
+          stroke="#5eead4"
+          strokeOpacity=".65"
           strokeWidth="1.4"
         />
       </g>
@@ -103,14 +105,14 @@ function MenuGlyph({ name, className = 'w-6 h-6' }) {
       <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="menuGlyphCal" x1="4" y1="4" x2="20" y2="21" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#a78bfa" />
-            <stop offset="1" stopColor="#6d28d9" />
+            <stop stopColor="#5eead4" />
+            <stop offset="1" stopColor="#0ea5e9" />
           </linearGradient>
         </defs>
-        <rect x="3.5" y="5" width="17" height="15.5" rx="4" fill="#f4f0ff" stroke="url(#menuGlyphCal)" strokeWidth="2" />
+        <rect x="3.5" y="5" width="17" height="15.5" rx="4" fill="#0f293a" stroke="url(#menuGlyphCal)" strokeWidth="2" />
         <path d="M3.5 10h17" stroke="url(#menuGlyphCal)" strokeWidth="2" />
         <path d="M8 3v4M16 3v4" stroke="url(#menuGlyphCal)" strokeWidth="2" strokeLinecap="round" />
-        <path d="M8 14h2.8M8 17.2h6" stroke="#8b5cf6" strokeWidth="1.8" strokeLinecap="round" opacity=".65" />
+        <path d="M8 14h2.8M8 17.2h6" stroke="#2dd4bf" strokeWidth="1.8" strokeLinecap="round" opacity=".85" />
       </svg>
     );
   }
@@ -119,8 +121,8 @@ function MenuGlyph({ name, className = 'w-6 h-6' }) {
       <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="menuGlyphInfinity" x1="4" y1="12" x2="20" y2="12" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#8b5cf6" />
-            <stop offset="1" stopColor="#4f46e5" />
+            <stop stopColor="#38bdf8" />
+            <stop offset="1" stopColor="#2dd4bf" />
           </linearGradient>
         </defs>
         <path
@@ -165,19 +167,19 @@ function MenuGlyph({ name, className = 'w-6 h-6' }) {
       <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="menuGlyphCap" x1="3" y1="5" x2="21" y2="18" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#a78bfa" />
-            <stop offset="1" stopColor="#6d28d9" />
+            <stop stopColor="#5eead4" />
+            <stop offset="1" stopColor="#0ea5e9" />
           </linearGradient>
         </defs>
-        <path d="M2.6 9.4 12 4.8l9.4 4.6L12 14 2.6 9.4Z" fill="url(#menuGlyphCap)" stroke="#ede9fe" strokeWidth=".8" strokeLinejoin="round" />
+        <path d="M2.6 9.4 12 4.8l9.4 4.6L12 14 2.6 9.4Z" fill="url(#menuGlyphCap)" stroke="#ccfbf1" strokeWidth=".8" strokeLinejoin="round" />
         <path
           d="M6.5 12.1v4.1c0 1.3 2.5 2.3 5.5 2.3s5.5-1 5.5-2.3v-4.1"
           stroke="url(#menuGlyphCap)"
           strokeWidth="2.1"
           strokeLinecap="round"
         />
-        <path d="M21.4 9.4v5.2" stroke="#7c3aed" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="21.4" cy="15.2" r="1.2" fill="#7c3aed" />
+        <path d="M21.4 9.4v5.2" stroke="#2dd4bf" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="21.4" cy="15.2" r="1.2" fill="#2dd4bf" />
       </svg>
     );
   }
@@ -201,7 +203,7 @@ function MenuGlyph({ name, className = 'w-6 h-6' }) {
           strokeWidth="1.9"
           strokeLinejoin="round"
         />
-        <path d="M9.5 19.2h5M10.3 21.4h3.4" stroke="#ea580c" strokeWidth="1.9" strokeLinecap="round" />
+        <path d="M9.5 19.2h5M10.3 21.4h3.4" stroke="#f59e0b" strokeWidth="1.9" strokeLinecap="round" />
         <path d="M12 7.2a3.3 3.3 0 0 0-2.1 5.8" stroke="#fff7ed" strokeWidth="1.5" strokeLinecap="round" opacity=".9" />
       </svg>
     );
@@ -211,12 +213,12 @@ function MenuGlyph({ name, className = 'w-6 h-6' }) {
       <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="menuGlyphEraser" x1="4" y1="5" x2="20" y2="19" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#a78bfa" />
-            <stop offset="1" stopColor="#6d28d9" />
+            <stop stopColor="#fb7185" />
+            <stop offset="1" stopColor="#e11d48" />
           </linearGradient>
           <linearGradient id="menuGlyphEraserFill" x1="5" y1="5" x2="18" y2="19" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#ede9fe" />
-            <stop offset="1" stopColor="#c4b5fd" />
+            <stop stopColor="#fecdd3" />
+            <stop offset="1" stopColor="#fda4af" />
           </linearGradient>
         </defs>
         <path
@@ -235,16 +237,16 @@ function MenuGlyph({ name, className = 'w-6 h-6' }) {
       <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="menuGlyphWand" x1="4" y1="20" x2="18" y2="6" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#ea580c" />
-            <stop offset=".55" stopColor="#f59e0b" />
-            <stop offset="1" stopColor="#fbbf24" />
+            <stop stopColor="#0ea5e9" />
+            <stop offset=".55" stopColor="#2dd4bf" />
+            <stop offset="1" stopColor="#5eead4" />
           </linearGradient>
         </defs>
         <path d="M4 20 15.8 8.2" stroke="url(#menuGlyphWand)" strokeWidth="3.2" strokeLinecap="round" />
-        <path d="m14.8 7.2 1.4-1.4" stroke="#f59e0b" strokeWidth="1.4" strokeLinecap="round" />
+        <path d="m14.8 7.2 1.4-1.4" stroke="#5eead4" strokeWidth="1.4" strokeLinecap="round" />
         <path
           d="M18.3 3.2 19 5l1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8ZM7 2.8l.5 1.3 1.3.5-1.3.5L7 6.4 6.5 5.1 5.2 4.6l1.3-.5L7 2.8ZM19.8 12.6l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5.5-1.3Z"
-          fill="#f59e0b"
+          fill="#2dd4bf"
         />
       </svg>
     );
@@ -261,8 +263,8 @@ function MenuGlyph({ name, className = 'w-6 h-6' }) {
           strokeLinejoin="round"
         />
         <path d="M8 11.2v3.6M6.2 13h3.6" stroke="#ffffff" strokeWidth="1.9" strokeLinecap="round" />
-        <circle cx="15" cy="12" r="1.1" fill="#ede9fe" />
-        <circle cx="17.3" cy="14.2" r="1.1" fill="#ede9fe" />
+        <circle cx="15" cy="12" r="1.1" fill="#ccfbf1" />
+        <circle cx="17.3" cy="14.2" r="1.1" fill="#ccfbf1" />
       </svg>
     );
   }
@@ -295,27 +297,27 @@ function CrownBadge() {
   );
 }
 
-/** Decorative lavender wave backdrop. */
+/** Decorative Midnight Arcade wave backdrop. */
 function MenuBackdrop() {
   return (
     <div className="menu-backdrop" aria-hidden="true">
       <svg className="menu-waves" viewBox="0 0 430 932" preserveAspectRatio="xMidYMid slice" fill="none">
         <defs>
           <linearGradient id="menuWaveA" x1="0" y1="0" x2="430" y2="400" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#d9ccff" stopOpacity=".95" />
-            <stop offset="1" stopColor="#f1ebff" stopOpacity=".1" />
+            <stop stopColor="#0f3a47" stopOpacity=".65" />
+            <stop offset="1" stopColor="#090f1d" stopOpacity=".05" />
           </linearGradient>
           <linearGradient id="menuWaveB" x1="430" y1="0" x2="240" y2="430" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#c7b4ff" stopOpacity=".75" />
-            <stop offset="1" stopColor="#efe8ff" stopOpacity=".05" />
+            <stop stopColor="#122b4f" stopOpacity=".65" />
+            <stop offset="1" stopColor="#090f1d" stopOpacity=".05" />
           </linearGradient>
           <linearGradient id="menuWaveC" x1="0" y1="620" x2="430" y2="932" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#e4d9ff" stopOpacity=".75" />
-            <stop offset="1" stopColor="#f7f3ff" stopOpacity=".15" />
+            <stop stopColor="#0d293e" stopOpacity=".65" />
+            <stop offset="1" stopColor="#090f1d" stopOpacity=".1" />
           </linearGradient>
           <radialGradient id="menuWaveGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(215 80) rotate(90) scale(215 330)">
-            <stop stopColor="#c4b5fd" stopOpacity=".6" />
-            <stop offset="1" stopColor="#ede9fe" stopOpacity="0" />
+            <stop stopColor="#14b8a6" stopOpacity=".24" />
+            <stop offset="1" stopColor="#090f1d" stopOpacity="0" />
           </radialGradient>
         </defs>
         <ellipse cx="215" cy="72" rx="330" ry="212" fill="url(#menuWaveGlow)" />
@@ -407,13 +409,16 @@ export function MenuScreen({
   const titleAccent = splitAt > 0 ? title.slice(splitAt + 1) : '';
   const giftCooldown = formatGiftCooldown(giftStatus.remaining, locale);
 
+  const clearedCount = Math.min(LEVELS.length, Math.max(0, save.unlocked));
+  const clearedPct = Math.round((clearedCount / LEVELS.length) * 100);
+
   return (
     <div className={`menu-shell h-[100dvh] flex flex-col overflow-hidden relative ${highContrast ? 'high-contrast' : ''}`}>
       <MenuBackdrop />
 
       {/* Top utility bar */}
-      <header className="relative z-raised shrink-0 w-full max-w-md mx-auto px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-1.5 flex items-center justify-between gap-2">
-        <div className="menu-star-chip">
+      <header className="relative z-raised shrink-0 w-full max-w-md lg:max-w-5xl mx-auto px-4 pt-[max(0.65rem,env(safe-area-inset-top))] pb-2 flex items-center justify-between gap-2">
+        <div className="menu-star-chip tabular-nums">
           <Icon name="star" className="menu-star-glyph w-4 h-4 shrink-0" />
           <span>{totalStars}</span>
           <span className="menu-star-chip-total">/ {LEVELS.length * 3}</span>
@@ -470,127 +475,145 @@ export function MenuScreen({
         </div>
       </header>
 
-      <main className="relative z-raised flex-1 min-h-0 w-full max-w-md mx-auto px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] space-y-2 overflow-y-auto no-scrollbar">
-        {/* Hero */}
-        <section className="text-center pt-0.5 pb-0">
-          <div className="menu-hero">
-            <div className="menu-iso-tile is-left" aria-hidden="true">
-              <IsoArrowTile side="left" />
-            </div>
-            <div className="menu-brand-mark" aria-hidden="true">
-              <BrandMark />
-            </div>
-            <div className="menu-iso-tile is-right" aria-hidden="true">
-              <IsoArrowTile side="right" />
-            </div>
+      <main className="relative z-raised flex-1 min-h-0 w-full max-w-md lg:max-w-5xl mx-auto px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] overflow-y-auto no-scrollbar">
+        <div className="space-y-2.5 lg:grid lg:grid-cols-12 lg:gap-6 lg:space-y-0 lg:items-start lg:py-2">
+          {/* Left column: Hero stage, Primary Play CTA, Mode Cards & Booster Vault */}
+          <div className="space-y-2.5 lg:col-span-5 lg:sticky lg:top-1">
+            <section className="menu-hero-stage text-center">
+              <div className="menu-hero">
+                <div className="menu-iso-tile is-left" aria-hidden="true">
+                  <IsoArrowTile side="left" />
+                </div>
+                <div className="menu-brand-mark" aria-hidden="true">
+                  <BrandMark />
+                </div>
+                <div className="menu-iso-tile is-right" aria-hidden="true">
+                  <IsoArrowTile side="right" />
+                </div>
+              </div>
+              <h1 className="menu-title" aria-label={title}>
+                <span>{titleLead}</span>
+                {titleAccent ? (
+                  <>
+                    {' '}
+                    <span className="menu-title-accent">{titleAccent}</span>
+                  </>
+                ) : null}
+              </h1>
+              <p className="menu-tagline">{t(locale, 'app.tagline')}</p>
+              <div className="menu-campaign-meter">
+                <div className="menu-campaign-bar" aria-hidden="true">
+                  <div className="menu-campaign-fill" style={{ width: `${Math.max(4, clearedPct)}%` }} />
+                </div>
+                <span className="menu-campaign-label tabular-nums">
+                  {t(locale, 'menu.campaignProgress', { cleared: clearedCount, total: LEVELS.length })}
+                </span>
+              </div>
+            </section>
+
+            {/* Primary Play Actions */}
+            <section className="flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => onStartLevel(continueIdx)}
+                aria-label={t(locale, 'menu.play', { level: continueIdx + 1 })}
+                className="menu-play-btn w-full"
+              >
+                <Icon name="play" className="menu-play-glyph w-6 h-6 shrink-0" />
+                <span className="menu-play-label tabular-nums">
+                  {`${t(locale, 'menu.play', { level: '' }).split(/\s*[—-]\s*/)[0].trim()} · ${continueIdx + 1}`}
+                  <span className="sr-only">{t(locale, 'menu.play', { level: continueIdx + 1 })}</span>
+                </span>
+                <Icon name="chevronRight" className="menu-play-chevron w-6 h-6 shrink-0" />
+              </button>
+
+              {/* Compact 3-tile mode row: Daily, Endless, Gift */}
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => onStartDaily()}
+                  aria-label={t(locale, 'daily.title')}
+                  className={`menu-tile-card is-daily ${daily.playedToday ? 'is-done' : ''}`}
+                >
+                  {!daily.playedToday && <span className="menu-tile-dot" aria-hidden="true" />}
+                  <span className="menu-tile-icon" aria-hidden="true">
+                    <MenuGlyph name="calendar" className="w-5 h-5" />
+                  </span>
+                  <span className="menu-tile-label">
+                    {t(locale, 'daily.title').split(' ')[0]}
+                    <span className="sr-only"> {t(locale, 'daily.title')}</span>
+                  </span>
+                  {daily.streak > 0 && (
+                    <span className="menu-tile-meta tabular-nums">{t(locale, 'daily.streak', { count: daily.streak })}</span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onStartEndless(1)}
+                  className="menu-tile-card is-endless"
+                >
+                  <span className="menu-tile-icon" aria-hidden="true">
+                    <MenuGlyph name="infinity" className="w-5 h-5" />
+                  </span>
+                  <span className="menu-tile-label">{t(locale, 'menu.endless')}</span>
+                  {save.endlessBest > 0 && (
+                    <span className="menu-tile-meta tabular-nums">{save.endlessBest}</span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onClaimGift}
+                  disabled={!giftStatus.available}
+                  aria-label={giftStatus.available ? t(locale, 'menu.freeGift') : t(locale, 'menu.giftCooldown', { time: giftCooldown })}
+                  className={`menu-tile-card is-gift ${giftStatus.available ? 'is-ready' : 'is-cooling'}`}
+                >
+                  {giftStatus.available && <span className="menu-tile-dot is-gift" aria-hidden="true" />}
+                  <span className="menu-tile-icon" aria-hidden="true">
+                    <MenuGlyph name="gift" className="w-5 h-5" />
+                  </span>
+                  <span className="menu-tile-label">{t(locale, 'menu.freeGift').split(' ').at(-1)}</span>
+                  {!giftStatus.available && (
+                    <span className="menu-tile-meta tabular-nums">{giftCooldown}</span>
+                  )}
+                </button>
+              </div>
+
+              {/* Booster Inventory Vault */}
+              <div className="menu-power-strip">
+                <span className="menu-power-heading">{t(locale, 'menu.powerVault')}</span>
+                <div className="menu-power-items">
+                  <span className="menu-power-item" aria-label={`${t(locale, 'power.hint')}: ${save.powerups.hint}`} title={t(locale, 'power.hint')}>
+                    <MenuGlyph name="bulb" className="w-5 h-5 shrink-0" />
+                    <span className="menu-power-text tabular-nums">
+                      <strong>{save.powerups.hint}</strong>
+                    </span>
+                  </span>
+                  <span className="menu-power-divider" aria-hidden="true" />
+                  <span className="menu-power-item" aria-label={`${t(locale, 'power.eraser')}: ${save.powerups.eraser}`} title={t(locale, 'power.eraser')}>
+                    <MenuGlyph name="eraser" className="w-5 h-5 shrink-0" />
+                    <span className="menu-power-text tabular-nums">
+                      <strong>{save.powerups.eraser}</strong>
+                    </span>
+                  </span>
+                  <span className="menu-power-divider" aria-hidden="true" />
+                  <span className="menu-power-item" aria-label={`${t(locale, 'power.wand')}: ${save.powerups.wand}`} title={t(locale, 'power.wand')}>
+                    <MenuGlyph name="wand" className="w-5 h-5 shrink-0" />
+                    <span className="menu-power-text tabular-nums">
+                      <strong>{save.powerups.wand}</strong>
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </section>
           </div>
-          <h1 className="menu-title" aria-label={title}>
-            <span>{titleLead}</span>
-            {titleAccent ? (
-              <>
-                {' '}
-                <span className="menu-title-accent">{titleAccent}</span>
-              </>
-            ) : null}
-          </h1>
-        </section>
 
-        {/* Primary Play Actions */}
-        <section className="flex flex-col gap-1.5">
-          <button
-            type="button"
-            onClick={() => onStartLevel(continueIdx)}
-            aria-label={t(locale, 'menu.play', { level: continueIdx + 1 })}
-            className="menu-play-btn w-full"
-          >
-            <Icon name="play" className="menu-play-glyph w-6 h-6 shrink-0" />
-            <span className="menu-play-label">
-              {`${t(locale, 'menu.play', { level: '' }).split(/\s*[—-]\s*/)[0].trim()} · ${continueIdx + 1}`}
-              <span className="sr-only">{t(locale, 'menu.play', { level: continueIdx + 1 })}</span>
-            </span>
-            <Icon name="chevronRight" className="menu-play-chevron w-6 h-6 shrink-0" />
-          </button>
-
-          {/* Compact 3-tile mode row: Daily, Endless, Gift */}
-          <div className="grid grid-cols-3 gap-1.5">
-            <button
-              type="button"
-              onClick={() => onStartDaily()}
-              aria-label={t(locale, 'daily.title')}
-              className={`menu-tile-card is-daily ${daily.playedToday ? 'is-done' : ''}`}
-            >
-              {!daily.playedToday && <span className="menu-tile-dot" aria-hidden="true" />}
-              <span className="menu-tile-icon" aria-hidden="true">
-                <MenuGlyph name="calendar" className="w-5 h-5" />
-              </span>
-              <span className="menu-tile-label">
-                {t(locale, 'daily.title').split(' ')[0]}
-                <span className="sr-only"> {t(locale, 'daily.title')}</span>
-              </span>
-              {daily.streak > 0 && (
-                <span className="menu-tile-meta">{t(locale, 'daily.streak', { count: daily.streak })}</span>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onStartEndless(1)}
-              className="menu-tile-card is-endless"
-            >
-              <span className="menu-tile-icon" aria-hidden="true">
-                <MenuGlyph name="infinity" className="w-5 h-5" />
-              </span>
-              <span className="menu-tile-label">{t(locale, 'menu.endless')}</span>
-              {save.endlessBest > 0 && (
-                <span className="menu-tile-meta">{save.endlessBest}</span>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={onClaimGift}
-              disabled={!giftStatus.available}
-              aria-label={giftStatus.available ? t(locale, 'menu.freeGift') : t(locale, 'menu.giftCooldown', { time: giftCooldown })}
-              className={`menu-tile-card is-gift ${giftStatus.available ? '' : 'is-cooling'}`}
-            >
-              {giftStatus.available && <span className="menu-tile-dot is-gift" aria-hidden="true" />}
-              <span className="menu-tile-icon" aria-hidden="true">
-                <MenuGlyph name="gift" className="w-5 h-5" />
-              </span>
-              <span className="menu-tile-label">{t(locale, 'menu.freeGift').split(' ').at(-1)}</span>
-              {!giftStatus.available && (
-                <span className="menu-tile-meta">{giftCooldown}</span>
-              )}
-            </button>
+          {/* Right column: Chapter World Map & Level Selector */}
+          <div className="lg:col-span-7">
+            <LevelSelector save={save} onStartLevel={onStartLevel} continueIdx={continueIdx} locale={locale} />
           </div>
-
-          {/* Power-up Strip */}
-          <div className="menu-power-strip">
-            <span className="menu-power-item" aria-label={`${t(locale, 'power.hint')}: ${save.powerups.hint}`} title={t(locale, 'power.hint')}>
-              <MenuGlyph name="bulb" className="w-5 h-5 shrink-0" />
-              <span className="menu-power-text">
-                <strong>{save.powerups.hint}</strong>
-              </span>
-            </span>
-            <span className="menu-power-divider" aria-hidden="true" />
-            <span className="menu-power-item" aria-label={`${t(locale, 'power.eraser')}: ${save.powerups.eraser}`} title={t(locale, 'power.eraser')}>
-              <MenuGlyph name="eraser" className="w-5 h-5 shrink-0" />
-              <span className="menu-power-text">
-                <strong>{save.powerups.eraser}</strong>
-              </span>
-            </span>
-            <span className="menu-power-divider" aria-hidden="true" />
-            <span className="menu-power-item" aria-label={`${t(locale, 'power.wand')}: ${save.powerups.wand}`} title={t(locale, 'power.wand')}>
-              <MenuGlyph name="wand" className="w-5 h-5 shrink-0" />
-              <span className="menu-power-text">
-                <strong>{save.powerups.wand}</strong>
-              </span>
-            </span>
-          </div>
-        </section>
-
-        {/* Level Selector */}
-        <LevelSelector save={save} onStartLevel={onStartLevel} continueIdx={continueIdx} locale={locale} />
+        </div>
       </main>
 
       {achievementsOpen && (

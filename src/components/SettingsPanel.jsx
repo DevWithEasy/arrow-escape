@@ -280,7 +280,7 @@ export function SettingsPanel({
           disabled={!soundOn}
         />
         <SettingToggle locale={locale} label={t(locale, 'settings.haptics')} description={t(locale, 'settings.hapticsDesc')} value={save.haptics} onClick={onToggleHaptics} />
-        <SettingToggle locale={locale} label={t(locale, 'settings.monochrome')} description={t(locale, 'settings.monochromeDesc')} value={save.monochrome !== false} onClick={onToggleMonochrome} />
+        <SettingToggle locale={locale} label={t(locale, 'settings.monochrome')} description={t(locale, 'settings.monochromeDesc')} value={save.monochrome === true} onClick={onToggleMonochrome} />
         <SettingToggle locale={locale} label={t(locale, 'settings.highContrast')} description={t(locale, 'settings.highContrastDesc')} value={save.highContrast} onClick={onToggleHighContrast} />
         <SettingToggle locale={locale} label={t(locale, 'settings.relaxed')} description={t(locale, 'settings.relaxedDesc')} value={save.relaxed} onClick={onToggleRelaxed} />
       </div>

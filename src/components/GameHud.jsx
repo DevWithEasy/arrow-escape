@@ -10,11 +10,12 @@ export function GameHud({
 }) {
   return (
     <>
-      <header className="game-hud shrink-0 flex items-center gap-2 z-sticky">
+      <header className="game-hud w-full max-w-4xl mx-auto shrink-0 flex items-center gap-2 z-sticky">
         <button onClick={onPause} className="ui-icon-btn game-icon-btn" aria-label={t(locale, 'hud.pause')}>
           <Icon name="back" className="w-5 h-5" />
         </button>
-        <div className="game-level-pill">
+        <div className="game-level-pill tabular-nums">
+          <span className="game-level-dot" aria-hidden="true" />
           <span>
             {mode === 'endless'
               ? t(locale, 'hud.endless', { round: endlessN })
@@ -45,20 +46,20 @@ export function GameHud({
         </div>
       </header>
 
-      <div className="game-status shrink-0 z-raised">
+      <div className="game-status w-full max-w-4xl mx-auto shrink-0 z-raised">
         <div className="game-status-row">
-          <span className="game-status-arrows">{t(locale, 'hud.arrows', { cleared, total: totalArrows })}</span>
+          <span className="game-status-arrows tabular-nums">{t(locale, 'hud.arrows', { cleared, total: totalArrows })}</span>
           <div className="game-progress">
             <div
               className="game-progress-fill"
-              style={{ width: `${progress * 100}%`, background: `linear-gradient(90deg, var(--chapter-accent, var(--accent)), var(--success))` }}
+              style={{ width: `${progress * 100}%`, background: `linear-gradient(90deg, var(--chapter-glow, var(--accent)), var(--success))` }}
             />
           </div>
-          <span className="game-score-chip">
+          <span className="game-score-chip tabular-nums">
             <span className="game-score-star" aria-hidden="true">★</span>{' '}
             <span>{score}</span>
           </span>
-          <span className="game-status-moves">{t(locale, 'hud.moves', { moves })}</span>
+          <span className="game-status-moves tabular-nums">{t(locale, 'hud.moves', { moves })}</span>
           {canUndo && (
             <button
               type="button"

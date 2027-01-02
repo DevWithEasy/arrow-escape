@@ -7,7 +7,7 @@ import { DEFAULT_CONSENT, normaliseConsent } from './consent.js';
 export function createDefaultSave(sound = true) {
   return {
     version: SAVE_VERSION, unlocked: 0, stars: {}, powerups: { ...DEFAULT_POWERUPS },
-    sound, haptics: true, monochrome: true, highContrast: false, relaxed: false, coachSeen: false,
+    sound, haptics: true, monochrome: false, highContrast: false, relaxed: false, coachSeen: false,
     tutorial: { completed: false, dismissedStep: null },
     ...DEFAULT_VOLUMES,
     locale: DEFAULT_LOCALE,
@@ -122,7 +122,7 @@ export function normalizeSave(parsed, levelCount = LEVELS.length) {
     },
     sound: typeof source.sound === 'boolean' ? source.sound : true,
     haptics: typeof source.haptics === 'boolean' ? source.haptics : true,
-    monochrome: typeof source.monochrome === 'boolean' ? source.monochrome : true,
+    monochrome: typeof source.monochrome === 'boolean' ? source.monochrome : false,
     highContrast: typeof source.highContrast === 'boolean' ? source.highContrast : false,
     relaxed: typeof source.relaxed === 'boolean' ? source.relaxed : false,
     coachSeen: typeof source.coachSeen === 'boolean' ? source.coachSeen : false,

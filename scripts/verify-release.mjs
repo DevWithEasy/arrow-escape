@@ -116,7 +116,7 @@ for (let index = 0; index < LEVELS.length; index++) {
 }
 // Pinned after the intentional campaign rebalance (smoother upward arrow
 // trend, more shaped boards); update deliberately when levels change again.
-assert.equal(totalArrows, 3150, `the campaign arrow count changed unexpectedly: ${totalArrows}`);
+assert.equal(totalArrows, 3574, `the campaign arrow count changed unexpectedly: ${totalArrows}`);
 assert.ok(worstMs < 200, `worst level generation ${worstMs.toFixed(0)}ms exceeds the 200ms budget`);
 assert.ok(totalMs < 3000, `full campaign generation ${totalMs.toFixed(0)}ms exceeds the 3s budget`);
 
