@@ -29,8 +29,8 @@ export default defineConfig({
         scope: base,
         display: 'standalone',
         // Keep in sync with src/styles/tokens.css (--surface-canvas / --accent).
-        background_color: '#090f1d',
-        theme_color: '#2dd4bf',
+        background_color: '#f8fafc',
+        theme_color: '#4338ca',
         categories: ['games', 'puzzle'],
         icons: [
           { src: `${base}icons/icon-192.png`, sizes: '192x192', type: 'image/png' },

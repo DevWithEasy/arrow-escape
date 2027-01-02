@@ -4,7 +4,7 @@
 
 | Chapter | Levels | Count | Purpose | Visual identity | Milestone cadence |
 |---|---:|---:|---|---|---|
-| Starter — First Escape | 1–10 | 10 | Open with dense 10–15 arrow boards and build scanning, order and rescue skills | Bright tutorial meadow; short objective banner | Arrow count ramps 10–15 before the chapter transition |
+| Starter — First Escape | 1–10 | 10 | Open with dense 22–36 arrow boards and build scanning, order and rescue skills | Bright tutorial meadow; short objective banner | Arrow count ramps 22–36 before the chapter transition |
 | Chapter 1 — Meadow | 11–30 | 20 | Establish scanning, order and first rescue decisions | Soft green fields, rounded paths, sparse decorations | Chapter intro at 11; rescue checkpoints at 15, 20, 25 |
 | Chapter 2 — River | 31–60 | 30 | Mix bent paths with cage pressure and longer planning | Blue water bands, reeds, gentle horizontal flow | Chapter intro at 31; rescue checkpoints at 35, 40, 45, 50, 55 |
 | Chapter 3 — Canyon | 61–85 | 25 | Introduce dense masks and multi-step order decisions | Warm sandstone, layered cliffs, directional echoes | Chapter intro at 61; rescue checkpoints at 65, 70, 75, 80 |
@@ -30,7 +30,7 @@ Manual level overrides are exceptional. If a generated level needs one, add the 
 - Campaign numbering is one-based in the UI and stable across migrations.
 - Campaign levels 1–10 are selectable generated puzzles. The optional ten-lesson tutorial is replayable from the menu and does not grant campaign unlocks, stars or best scores.
 - The level selector groups levels by the chapters above. Chapter labels and visual identity belong in presentation metadata, not in generation logic.
-- No chapter transition may reduce board readability: generated levels remain capped at 24×24 and must pass the campaign validator.
+- No chapter transition may reduce board readability: generated levels remain capped at 26×26 and must pass the campaign validator.
 - Endless mode is separate from the campaign chapters and does not consume campaign unlocks.
 
 ## Review checklist

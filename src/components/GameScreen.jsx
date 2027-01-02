@@ -43,7 +43,7 @@ export function GameScreen({ game }) {
       const index = Math.abs(Number(arrow.id) || 0) % COLORBLIND_PALETTE.length;
       return COLORBLIND_PALETTE[index];
     }
-    if (save.monochrome === true) return '#f8fafc';
+    if (save.monochrome === true) return MONOCHROME_COLOR;
     return arrow.color;
   }
 
@@ -82,7 +82,7 @@ export function GameScreen({ game }) {
             <DotGrid cells={activeCells} />
             {/* Optional grid lines (Ruler mode) */}
             {showGuides && (
-              <g stroke={save.highContrast ? '#cbd5e1' : 'rgba(148, 163, 184, 0.18)'} strokeWidth="1">
+              <g stroke={save.highContrast ? '#cbd5e1' : 'rgba(67, 56, 202, 0.14)'} strokeWidth="1">
                 {Array.from({ length: size + 1 }, (_, i) => <line key={`v${i}`} x1={i * CELL} y1="0" x2={i * CELL} y2={boardPx} />)}
                 {Array.from({ length: size + 1 }, (_, i) => <line key={`h${i}`} x1="0" y1={i * CELL} x2={boardPx} y2={i * CELL} />)}
               </g>
@@ -96,7 +96,7 @@ export function GameScreen({ game }) {
               const isFlash = flashId === a.id;
               const isShake = shakeId === a.id;
               const isHint = hintId === a.id;
-              const color = isFlash ? '#fb7185' : isHint ? '#4ade80' : getArrowColor(a);
+              const color = isFlash ? '#ef4444' : isHint ? (save.highContrast ? '#15803d' : '#10b981') : getArrowColor(a);
               const cls = `${isShake ? 'animate-shake' : ''} ${isHint ? 'animate-hint' : ''}`;
               return <ArrowShape key={a.id} arrow={a} color={color} className={cls} onSelect={selectArrow} locale={locale} />;
             })}
@@ -108,8 +108,8 @@ export function GameScreen({ game }) {
               const hx = (hc + 0.5) * CELL, hy = (hr + 0.5) * CELL;
               return (
                 <g className="hint-marker" pointerEvents="none" aria-hidden="true" data-feedback="hint">
-                  <circle cx={hx} cy={hy} r={CELL * 0.46} fill="none" stroke="#15803d" strokeWidth="3" strokeDasharray="7 5" />
-                  <circle cx={hx + CELL * 0.42} cy={hy - CELL * 0.42} r={CELL * 0.2} fill="#15803d" />
+                  <circle cx={hx} cy={hy} r={CELL * 0.46} fill="none" stroke={save.highContrast ? '#15803d' : '#059669'} strokeWidth="3" strokeDasharray="7 5" />
+                  <circle cx={hx + CELL * 0.42} cy={hy - CELL * 0.42} r={CELL * 0.2} fill={save.highContrast ? '#15803d' : '#059669'} />
                   <text x={hx + CELL * 0.42} y={hy - CELL * 0.36} textAnchor="middle" fontSize={CELL * 0.26} fontWeight="900" fill="#ffffff">H</text>
                 </g>
               );
@@ -127,7 +127,7 @@ export function GameScreen({ game }) {
             )}
             {/* Floating score */}
             {floating.map(f => (
-              <text key={f.id} x={f.x} y={f.y} textAnchor="middle" fontSize="19" fontWeight="800" fill={save.highContrast ? '#14532d' : '#4ade80'} className="animate-float-up" style={{ pointerEvents: 'none' }}>{f.text}</text>
+              <text key={f.id} x={f.x} y={f.y} textAnchor="middle" fontSize="19" fontWeight="800" fill={save.highContrast ? '#14532d' : '#15803d'} className="animate-float-up" style={{ pointerEvents: 'none' }}>{f.text}</text>
             ))}
           </svg>
         </div>

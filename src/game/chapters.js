@@ -5,7 +5,7 @@
 export const CHAPTERS = Object.freeze([
   Object.freeze({
     id: 'tutorial', name: 'First Escape', from: 1, to: 10,
-    theme: 'chapter-tutorial', accent: '#0f766e',
+    theme: 'chapter-tutorial', accent: '#4338ca',
     purpose: 'Open with dense 10–15 arrow boards and build scanning, order and rescue skills.',
   }),
   Object.freeze({
@@ -20,12 +20,12 @@ export const CHAPTERS = Object.freeze([
   }),
   Object.freeze({
     id: 'canyon', name: 'Canyon', from: 61, to: 85,
-    theme: 'chapter-canyon', accent: '#b45309',
+    theme: 'chapter-canyon', accent: '#c2410c',
     purpose: 'Introduce dense masks and multi-step order decisions.',
   }),
   Object.freeze({
     id: 'summit', name: 'Summit', from: 86, to: 99,
-    theme: 'chapter-summit', accent: '#be123c',
+    theme: 'chapter-summit', accent: '#6d28d9',
     purpose: 'Combine every learned mechanic before the final challenge.',
   }),
   Object.freeze({

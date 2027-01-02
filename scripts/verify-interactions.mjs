@@ -57,7 +57,7 @@ try {
   const generator = await server.ssrLoadModule('/src/game/generator.js');
   const level = generator.generateLevel(generator.LEVELS[0]);
   assert.ok(level.solvable);
-  assert.ok(level.arrows.length >= 10 && level.arrows.length <= 15, `campaign Level 1 should open with 10-15 arrows, got ${level.arrows.length}`);
+  assert.ok(level.arrows.length >= 20 && level.arrows.length <= 26, `campaign Level 1 should open with 20-26 arrows, got ${level.arrows.length}`);
   const freeArrow = generator.findFreeArrows(level.arrows, level.size, { cage: level.cage })[0];
   assert.ok(freeArrow, 'Level 1 must have a guaranteed-free arrow');
   const freeIndex = level.arrows.findIndex(arrow => arrow.id === freeArrow.id);

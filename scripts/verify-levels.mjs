@@ -12,7 +12,7 @@ import {
 
 assert.equal(LEVELS.length, 100, 'campaign should contain 100 levels');
 assert.ok(LEVELS.every(level => level.tutorial !== true), 'the campaign should use generated puzzles, not the optional tutorial');
-assert.ok(LEVELS[0].target >= 10 && LEVELS[0].target <= 15, 'Level 1 should be a 10-15 arrow puzzle');
+assert.ok(LEVELS[0].target >= 20 && LEVELS[0].target <= 26, 'Level 1 should be a dense 20-26 arrow puzzle');
 assert.ok(LEVELS[10].target >= 15, 'the campaign should keep ramping after the starter chapter');
 assert.ok(LEVELS.every(level => level.size <= 26), 'campaign boards should remain mobile-friendly');
 assert.ok(LEVELS.every((level, index) => index === 0 || level.size >= LEVELS[index - 1].size), 'board size should not decrease');
@@ -40,7 +40,7 @@ for (let index = 0; index < LEVELS.length; index++) {
   const minimum = Math.min(config.target, Math.max(3, Math.floor(config.target * 0.6)));
   assert.ok(level.arrows.length >= minimum, `${label} did not meet its minimum arrow target`);
   if (index < 10) {
-    assert.ok(level.arrows.length >= 10 && level.arrows.length <= 15, `${label} should start with 10-15 arrows, got ${level.arrows.length}`);
+    assert.ok(level.arrows.length >= 20 && level.arrows.length <= 40, `${label} should start with 20-40 arrows, got ${level.arrows.length}`);
     starterCounts.push(level.arrows.length);
   }
 

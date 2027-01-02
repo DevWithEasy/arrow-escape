@@ -4,7 +4,7 @@ import { boot, startLevel, arrows } from './helpers.js';
 test.describe('board sizing, gestures and worker generation', () => {
   test('the largest board fits the viewport after worker generation', async ({ page }) => {
     await startLevel(page, 99); // Level 100: 26x26, generated in a Web Worker
-    await expect(arrows(page)).toHaveCount(79);
+    await expect(arrows(page)).toHaveCount(120);
 
     const box = await page.locator('[data-board-svg]').boundingBox();
     expect(box).not.toBeNull();

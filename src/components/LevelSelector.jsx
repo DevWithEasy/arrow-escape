@@ -10,16 +10,10 @@ const TIER_COUNT = Math.ceil(LEVELS.length / TIER_SIZE);
 function LevelsGlyph() {
   return (
     <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="menuGlyphLevels" x1="3" y1="19" x2="21" y2="5" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#5eead4" />
-          <stop offset="1" stopColor="#0ea5e9" />
-        </linearGradient>
-      </defs>
-      <rect x="2.5" y="13" width="3.8" height="8" rx="1.9" fill="url(#menuGlyphLevels)" />
-      <rect x="8.1" y="8" width="3.8" height="13" rx="1.9" fill="url(#menuGlyphLevels)" />
-      <rect x="13.7" y="10.5" width="3.8" height="10.5" rx="1.9" fill="url(#menuGlyphLevels)" />
-      <rect x="19.3" y="3.5" width="3.8" height="17.5" rx="1.9" fill="url(#menuGlyphLevels)" transform="translate(-1.6 0)" />
+      <rect x="2.5" y="13" width="3.8" height="8" rx="1.9" fill="#4f46e5" />
+      <rect x="8.1" y="8" width="3.8" height="13" rx="1.9" fill="#0ea5e9" />
+      <rect x="13.7" y="10.5" width="3.8" height="10.5" rx="1.9" fill="#10b981" />
+      <rect x="19.3" y="3.5" width="3.8" height="17.5" rx="1.9" fill="#f59e0b" transform="translate(-1.6 0)" />
     </svg>
   );
 }
@@ -28,45 +22,46 @@ function ChapterIcon({ id }) {
   if (id === 'meadow') {
     return (
       <svg viewBox="0 0 20 20" className="w-4 h-4 shrink-0" fill="none" aria-hidden="true">
-        <path d="M16.8 3.2C8.5 3.2 3.2 6.6 3.2 12.5c0 2 1.3 3.6 3.2 4.2 5.2 1.4 10.4-3.6 10.4-13.5Z" fill="#4ade80" />
-        <path d="M5.5 15.5c2-4 5.5-7 9.5-9" stroke="#dcfce7" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M16.8 3.2C8.5 3.2 3.2 6.6 3.2 12.5c0 2 1.3 3.6 3.2 4.2 5.2 1.4 10.4-3.6 10.4-13.5Z" fill="#16a34a" />
+        <path d="M5.5 15.5c2-4 5.5-7 9.5-9" stroke="#d9f99d" strokeWidth="1.6" strokeLinecap="round" />
       </svg>
     );
   }
   if (id === 'river') {
     return (
       <svg viewBox="0 0 20 20" className="w-4 h-4 shrink-0" fill="none" aria-hidden="true">
-        <path d="M2.5 7.5c2-1.8 4-1.8 6 0s4 1.8 6 0 2.5-1 3 0M2.5 12.5c2-1.8 4-1.8 6 0s4 1.8 6 0 2.5-1 3 0" stroke="#38bdf8" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M2.5 7.5c2-1.8 4-1.8 6 0s4 1.8 6 0 2.5-1 3 0M2.5 12.5c2-1.8 4-1.8 6 0s4 1.8 6 0 2.5-1 3 0" stroke="#0284c7" strokeWidth="2.3" strokeLinecap="round" />
       </svg>
     );
   }
   if (id === 'canyon') {
     return (
       <svg viewBox="0 0 20 20" className="w-4 h-4 shrink-0" fill="none" aria-hidden="true">
-        <path d="M2 16 7.5 6l4 6.5L14 9l4 7H2Z" fill="#fbbf24" />
+        <path d="M2 16 7.5 6l4 6.5L14 9l4 7H2Z" fill="#ea580c" />
+        <circle cx="15" cy="4.8" r="1.8" fill="#fbbf24" />
       </svg>
     );
   }
   if (id === 'summit') {
     return (
       <svg viewBox="0 0 20 20" className="w-4 h-4 shrink-0" fill="none" aria-hidden="true">
-        <path d="M2 16 10 3l8 13H2Z" fill="#fb7185" />
-        <path d="m7.2 7.7 2.8-4.7 2.8 4.7-1.6-1-1.2 1-1.2-1-1.6 1Z" fill="#fff1f2" />
+        <path d="M2 16 10 3l8 13H2Z" fill="#7c3aed" />
+        <path d="m7.2 7.7 2.8-4.7 2.8 4.7-1.6-1-1.2 1-1.2-1-1.6 1Z" fill="#ffffff" />
       </svg>
     );
   }
   if (id === 'legend') {
     return (
       <svg viewBox="0 0 20 20" className="w-4 h-4 shrink-0" fill="none" aria-hidden="true">
-        <path d="M3 15 4.8 6.5 10 10.5 15.2 6.5 17 15H3Z" fill="#fde047" />
-        <rect x="3" y="16" width="14" height="2" rx="1" fill="#fbbf24" />
+        <path d="M3 15 4.8 6.5 10 10.5 15.2 6.5 17 15H3Z" fill="#fbbf24" />
+        <rect x="3" y="16" width="14" height="2" rx="1" fill="#f59e0b" />
       </svg>
     );
   }
   return (
     <svg viewBox="0 0 20 20" className="w-4 h-4 shrink-0" fill="none" aria-hidden="true">
-      <circle cx="10" cy="10" r="7" fill="#2dd4bf" />
-      <path d="M7 10.2 9.2 12.4 13.4 7.8" stroke="#042422" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="10" cy="10" r="7" fill="#4f46e5" />
+      <path d="M7 10.2 9.2 12.4 13.4 7.8" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

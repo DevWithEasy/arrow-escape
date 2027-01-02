@@ -68,13 +68,12 @@ export function weekdayIndex(dateString) {
 export function dailyConfig(dateString) {
   const seed = dailySeed(dateString);
   const shape = DATE_SHAPES[weekdayIndex(dateString) % DATE_SHAPES.length];
-  // Difficulty wanders a little day to day so the daily never feels identical.
   const wobble = seed % 5;
   return {
-    size: 13 + (seed % 3) + (EXTRA_SIZE[shape] || 0),
+    size: 14 + (seed % 3) + (EXTRA_SIZE[shape] || 0),
     shape,
-    target: 22 + wobble * 2,
-    difficulty: 0.4 + (seed % 30) / 100,
+    target: 26 + wobble * 3,
+    difficulty: 0.55 + (seed % 16) / 100,
     label: `Daily · ${dateString}`,
     seed,
     strictMask: true,

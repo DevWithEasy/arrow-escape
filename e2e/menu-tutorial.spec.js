@@ -32,12 +32,12 @@ test.describe('menu and tutorial', () => {
     await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
   });
 
-  test('campaign Level 1 opens as a 10-15 arrow puzzle without the tutorial coach', async ({ page }) => {
+  test('campaign Level 1 opens as a dense 20-26 arrow puzzle without the tutorial coach', async ({ page }) => {
     await page.getByRole('button', { name: /Play — Level 1/ }).click();
     await page.waitForSelector('g[aria-label^="Arrow pointing"]');
     const count = await arrows(page).count();
-    expect(count).toBeGreaterThanOrEqual(10);
-    expect(count).toBeLessThanOrEqual(15);
+    expect(count).toBeGreaterThanOrEqual(20);
+    expect(count).toBeLessThanOrEqual(26);
     await expect(page.locator('[data-coach]')).toHaveCount(0);
   });
 

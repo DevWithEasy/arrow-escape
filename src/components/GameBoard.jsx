@@ -67,15 +67,15 @@ export const RescueCage = React.memo(function RescueCage({ cage, animal, isCompl
       {/* Floor glow that pulses once the animal is free. */}
       {isComplete && (
         <ellipse cx={x + w / 2} cy={y + h - 6} rx={w * 0.46} ry={10}
-          fill="rgba(21,128,61,0.22)" className="animate-victory" />
+          fill="rgba(34,197,94,0.28)" className="animate-victory" />
       )}
-      <rect x={x} y={y} width={w} height={h} rx="12" fill="rgba(15, 23, 42, 0.72)" stroke="#64748b" strokeWidth="4.5" />
-      {/* Rivets give the cage a physical, manufactured feel. */}
+      <rect x={x} y={y} width={w} height={h} rx="12" fill="rgba(254, 243, 199, 0.42)" stroke="#475569" strokeWidth="4.5" />
+      {/* Brass rivets give the cage a crafted, playful feel. */}
       {[[x + 6, y + 6], [x + w - 6, y + 6], [x + 6, y + h - 6], [x + w - 6, y + h - 6]].map(([rx, ry], i) => (
-        <circle key={i} cx={rx} cy={ry} r="2.8" fill="#64748b" />
+        <circle key={i} cx={rx} cy={ry} r="2.8" fill="#d97706" />
       ))}
       <g className="rescue-cage-bars" style={{ opacity: isComplete ? 0.25 : 1, transition: 'opacity .5s ease' }}>
-        {fixedBars.map(bx => <line key={bx} x1={bx} y1={y + 4} x2={bx} y2={y + h - 4} stroke="#94a3b8" strokeWidth="3" />)}
+        {fixedBars.map(bx => <line key={bx} x1={bx} y1={y + 4} x2={bx} y2={y + h - 4} stroke="#64748b" strokeWidth="3" />)}
       </g>
       {/* The right half is a hinged door that swings open on rescue. */}
       <g

@@ -130,7 +130,7 @@ export function ArrowSparkles({ arrow, mode = 'slide', color: colorProp }) {
           cx={particle.x}
           cy={particle.y}
           r={particle.r}
-          fill={index % 2 ? '#ffffff' : mode === 'erase' ? '#f472b6' : colorProp || arrow.color}
+          fill={index % 2 ? '#fbbf24' : mode === 'erase' ? '#e11d48' : colorProp || arrow.color}
           style={{ animationDelay: `${particle.delay}ms`, animationDuration: `${particle.duration}ms` }}
         />
       ))}
